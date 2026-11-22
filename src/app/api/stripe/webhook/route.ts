@@ -240,6 +240,40 @@ async function markOrderCaptured(args: {
   // Only log once
   if (!alreadyCaptured) {
     await logActivity(orderId, 'PAID', 'Stripe payment captured', context);
+
+    // The actionable bell: this order is paid and needs packing. Placement
+    // raises its own, quieter notification, but a placed order may never be
+    // paid — this is the one staff should act on.
+    //
+    // Inside the `!alreadyCaptured` guard so Stripe's retries and its habit of
+    // sending both checkout.session.completed and payment_intent.succeeded
+    // produce one notification, not three.
+    try {
+      const paid = await prisma.order.findUnique({
+        where: { id: orderId },
+        select: { displayId: true, grandTotal: true, currency: true, contactEmail: true }
+      });
+
+      if (paid) {
+        const money = new Intl.NumberFormat('en-GB', {
+          style: 'currency',
+          currency: paid.currency || 'GBP'
+        }).format((paid.grandTotal || 0) / 100);
+
+        await prisma.notification.create({
+          data: {
+            kind: 'order_paid',
+            title: `Order ${paid.displayId} paid, ready to pack`,
+            body: `${money} · ${paid.contactEmail ?? 'no email'}`,
+            link: `/admin/orders/${orderId}`,
+            meta: { orderId, displayId: paid.displayId }
+          }
+        });
+      }
+    } catch (e) {
+      // A failed notification must not make Stripe retry a captured payment.
+      console.error('[stripe/webhook] order_paid notification failed', e);
+    }
   }
 }
 

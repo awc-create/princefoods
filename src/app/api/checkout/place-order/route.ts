@@ -1,5 +1,6 @@
 // src/app/api/checkout/place-order/route.ts
 import { authOptions } from '@/lib/auth-options';
+import { toJson } from '@/lib/json';
 import { logOfferAttemptsBulk } from '@/lib/offer-attempts';
 import { logActivity } from '@/lib/order-activity';
 import { prisma } from '@/lib/prisma';
@@ -1116,6 +1117,43 @@ export async function POST(req: Request) {
         // otherwise the customer receives nothing at all.
         if (grandTotal <= 0) {
           await sendOrderConfirmationEmail(created.id);
+        }
+
+        // Tell the admin an order came in.
+        //
+        // Nothing notified on a new order before this: every admin action
+        // raised a bell, but the one event the shop exists for did not, so
+        // orders only appeared if someone thought to open the orders list.
+        //
+        // Raised here, at placement, rather than only on payment capture.
+        // Capture happens in the Stripe webhook, and if that is misconfigured
+        // the bell would stay silent for a real order. A second, clearer
+        // notification follows when the money actually arrives.
+        try {
+          const money = (p: number) =>
+            new Intl.NumberFormat('en-GB', {
+              style: 'currency',
+              currency: created.currency || 'GBP'
+            }).format((p || 0) / 100);
+
+          await prisma.notification.create({
+            data: {
+              kind: 'order_placed',
+              title:
+                grandTotal <= 0
+                  ? `Free order ${created.displayId}`
+                  : `New order ${created.displayId} (awaiting payment)`,
+              // `emailForOrder` rather than `created.contactEmail`: the create
+              // uses a narrow select that does not return it, and this is the
+              // same value that was just written.
+              body: `${money(grandTotal)} · ${emailForOrder}`,
+              link: `/admin/orders/${created.id}`,
+              meta: toJson({ orderId: created.id, displayId: created.displayId, grandTotal })
+            }
+          });
+        } catch (e) {
+          // Never fail a placed order because the bell could not be written.
+          console.error('[place-order] notification failed', e);
         }
 
         return NextResponse.json({ ok: true, orderId: created.id, displayId: created.displayId });

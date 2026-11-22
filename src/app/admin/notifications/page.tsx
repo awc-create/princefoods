@@ -16,6 +16,13 @@ interface Row {
 
 // Human-friendly labels and icons for each notification kind
 const KIND_META: Record<string, { icon: string; label: string; color: string }> = {
+  // Things a customer is waiting on come first, and are the only ones given a
+  // strong colour: if every row is highlighted, none of them stand out.
+  order_paid: { icon: '💳', label: 'Order Paid', color: '#059669' },
+  order_placed: { icon: '🧾', label: 'New Order', color: '#0369a1' },
+  contact_message: { icon: '✉️', label: 'Contact Message', color: '#b45309' },
+  faq_question: { icon: '❓', label: 'Customer Question', color: '#b45309' },
+
   order_cancelled: { icon: '🚫', label: 'Order Cancelled', color: '#dc2626' },
   order_refund: { icon: '💸', label: 'Refund Issued', color: '#7c3aed' },
   order_refund_manual: { icon: '💸', label: 'Manual Refund', color: '#7c3aed' },
@@ -28,7 +35,14 @@ const KIND_META: Record<string, { icon: string; label: string; color: string }> 
   customer_anonymized: { icon: '🔒', label: 'Customer Anonymized', color: '#6b7280' },
   customer_restricted: { icon: '🔒', label: 'Customer Restricted', color: '#b45309' },
   customer_restored: { icon: '✅', label: 'Customer Restored', color: '#059669' },
-  homeSettings: { icon: '🏠', label: 'Site Settings Changed', color: '#0369a1' }
+  homeSettings: { icon: '🏠', label: 'Site Settings Changed', color: '#0369a1' },
+  // These were already being created but had no entry, so they rendered with
+  // a generic bell and their raw key as the label ("about_update").
+  home_update: { icon: '🏠', label: 'Home Page Updated', color: '#6b7280' },
+  home_revert: { icon: '↩️', label: 'Home Page Reverted', color: '#6b7280' },
+  about_update: { icon: '📄', label: 'About Page Updated', color: '#6b7280' },
+  about_revert: { icon: '↩️', label: 'About Page Reverted', color: '#6b7280' },
+  faq_update: { icon: '❓', label: 'FAQ Updated', color: '#6b7280' }
 };
 
 function kindMeta(kind: string) {
