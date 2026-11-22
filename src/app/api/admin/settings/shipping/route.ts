@@ -12,7 +12,16 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const guard = await requireAdmin({ head: true });
+  // Readable by any admin, not HEAD-only.
+  //
+  // Buying an APC label is `requireAdmin()` (STAFF allowed) and so is loading
+  // services, but this read was HEAD-only. A STAFF member opening the label
+  // modal got a 401 here, the prefill silently fell back to blank fields, and
+  // because services need a pickup postcode the only visible symptom was
+  // "No services loaded" — with nothing pointing at permissions.
+  //
+  // Changing the warehouse address is still HEAD-only (see POST below).
+  const guard = await requireAdmin();
   if (!guard.ok) return guard.response;
 
   try {

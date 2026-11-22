@@ -16,10 +16,25 @@ interface StaffUser {
 
 type TabKey = 'account' | 'password' | 'staff' | 'orders' | 'shipping';
 
+const TAB_KEYS: TabKey[] = ['account', 'password', 'staff', 'orders', 'shipping'];
+
+function isTabKey(v: string | null): v is TabKey {
+  return !!v && (TAB_KEYS as string[]).includes(v);
+}
+
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<TabKey>('account');
   const [userRole, setUserRole] = useState<Role | null>(null);
   const router = useRouter();
+
+  // Open a tab straight from a link, e.g. /admin/settings?tab=shipping.
+  // The tabs were local state only, so anything pointing staff at a specific
+  // setting could only land them on Account and ask them to go hunting.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    if (isTabKey(wanted)) setActiveTab(wanted);
+  }, []);
 
   useEffect(() => {
     fetch('/api/admin/me')

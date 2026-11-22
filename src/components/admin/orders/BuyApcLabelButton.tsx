@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import css from './BuyApcLabel.module.scss';
 
 type ItemType = 'PARCEL' | 'LIQUIDS';
 type ApcMode = 'live' | 'test';
@@ -135,102 +136,44 @@ const normalizeAddress1 = (line?: string) => limit(stripCommas((line ?? '').trim
 const cleanFreeText = (s?: string) => stripCommas((s ?? '').trim());
 
 /* =========================
-   UI: Field (fixed height)
+   UI helpers
+   Styling lives in BuyApcLabel.module.scss. This file previously carried
+   around forty inline style objects, which is why the dialog looked unlike
+   the rest of the admin and was awkward to change.
 ========================= */
-const fieldWrap: React.CSSProperties = {
-  display: 'grid',
-  gridTemplateRows: '18px 44px 16px',
-  gap: 6
-};
-
-const labelStyle: React.CSSProperties = {
-  fontSize: 12,
-  fontWeight: 900,
-  letterSpacing: 0.2,
-  color: 'rgba(15,23,42,0.55)',
-  lineHeight: '18px'
-};
-
-const hintStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: 'rgba(15,23,42,0.45)',
-  lineHeight: '16px',
-  minHeight: 16
-};
 
 function Field({
   label,
   hint,
+  error,
+  required,
   children
 }: {
   label: string;
   hint?: string;
+  error?: string | null;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <label style={fieldWrap}>
-      <span style={labelStyle}>{label}</span>
+    <label className={css.field}>
+      <span className={css.label}>
+        {label}
+        {required && <span className={css.req}>*</span>}
+      </span>
       {children}
-      <span style={hintStyle}>{hint ?? ''}</span>
+      {error ? (
+        <span className={css.err}>{error}</span>
+      ) : hint ? (
+        <span className={css.hint}>{hint}</span>
+      ) : null}
     </label>
   );
 }
 
-const control: React.CSSProperties = {
-  height: 44,
-  width: '100%',
-  borderRadius: 14,
-  padding: '0 12px',
-  border: '1px solid rgba(15,23,42,0.14)',
-  background: '#fff',
-  font: 'inherit',
-  boxSizing: 'border-box',
-  outline: 'none'
-};
-
-const controlSelect: React.CSSProperties = {
-  ...control,
-  lineHeight: 'normal'
-};
-
-const textareaStyle: React.CSSProperties = {
-  width: '100%',
-  borderRadius: 14,
-  padding: '10px 12px',
-  border: '1px solid rgba(15,23,42,0.14)',
-  background: '#fff',
-  font: 'inherit',
-  boxSizing: 'border-box',
-  outline: 'none',
-  resize: 'vertical'
-};
-
-const card: React.CSSProperties = {
-  border: '1px solid rgba(15,23,42,0.10)',
-  borderRadius: 16,
-  padding: 14,
-  background: 'linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%)',
-  boxShadow: '0 10px 30px rgba(15,23,42,0.06)'
-};
-
-const cardTitle: React.CSSProperties = {
-  fontWeight: 950,
-  color: '#0f172a',
-  letterSpacing: 0.2,
-  marginBottom: 10
-};
-
-function subtleDivider(): React.CSSProperties {
-  return {
-    height: 1,
-    background: 'rgba(15,23,42,0.08)',
-    margin: '12px 0'
-  };
-}
-
-/* -----------------------
-   APC Services dropdown types
------------------------- */
+/* =========================
+   APC Services types
+========================= */
 interface ApcService {
   Carrier: string;
   ServiceName: string;
@@ -259,6 +202,9 @@ export default function BuyApcLabelButton({
   // ✅ store shipment id + waybill once purchased
   const [shipmentId, setShipmentId] = useState<string | null>(null);
   const [waybill, setWaybill] = useState<string | null>(null);
+
+  /** True once APC has issued a label, so the form gives way to the result. */
+  const purchased = Boolean(shipmentId ?? waybill);
 
   // header form state
   const [codeInput, setCodeInput] = useState<string>(productCode ?? '');
@@ -317,6 +263,10 @@ export default function BuyApcLabelButton({
     increasedLiability: false
   });
 
+  // Disclosure state for the two "advanced" sections.
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showMoreDelivery, setShowMoreDelivery] = useState(false);
+
   // APC services dropdown state
   const [services, setServices] = useState<ApcService[]>([]);
   const [servicesLoading, setServicesLoading] = useState(false);
@@ -340,15 +290,6 @@ export default function BuyApcLabelButton({
     if (!Number.isFinite(n) || n <= 0) return '-';
     return `${(n / 1000).toFixed(2)} kg`;
   }, [weightInput]);
-
-  // ✅ lint-friendly hint (no nested ternary)
-  const serviceHint = useMemo(() => {
-    if (servicesLoading) return 'Loading services…';
-    return (
-      servicesError ??
-      (services.length ? 'Select a service (recommended)' : 'Click “Load” to fetch services')
-    );
-  }, [servicesLoading, servicesError, services.length]);
 
   function closeModal() {
     setOpen(false);
@@ -491,43 +432,6 @@ export default function BuyApcLabelButton({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, orderId]);
 
-  function resetAll() {
-    setMsg(null);
-    setWaybill(null);
-    setShipmentId(null);
-
-    setCodeInput(productCode ?? '');
-    setWeightInput(weightGrams != null ? String(weightGrams) : '');
-    setItemType('PARCEL');
-    setCollectionDateISO(tomorrowISO);
-
-    setDelivery(null);
-
-    setPickup({
-      companyName: '',
-      contactName: '',
-      phone: '',
-      email: '',
-      address1: '',
-      address2: '',
-      city: '',
-      postcode: '',
-      countryCode: 'GB'
-    });
-
-    setGoods({
-      valuePounds: '15',
-      description: 'Food and drink',
-      fragile: false,
-      security: false,
-      increasedLiability: false
-    });
-
-    setServices([]);
-    setServicesError(null);
-  }
-
-  // ---- client-side validation mirroring APC quirks ----
   function validate(): string | null {
     // Pickup
     if (!pickup.companyName.trim()) return 'Pickup: Company Name is required.';
@@ -649,8 +553,12 @@ export default function BuyApcLabelButton({
     if (!pickupPostcode || !deliveryPostcode) return;
 
     void loadApcServices();
+    // `pickup.postcode` matters here: the warehouse settings are fetched
+    // asynchronously and usually resolve after the delivery address, so with
+    // only [open, delivery] this never re-ran once the postcode arrived and
+    // the list stayed empty.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, delivery]);
+  }, [open, delivery, pickup.postcode, collectionDateISO, itemType]);
 
   const serviceOptions = useMemo(() => {
     return services.map((s) => {
@@ -665,12 +573,11 @@ export default function BuyApcLabelButton({
           ? `${s.MinTransitDays ?? '?'}–${s.MaxTransitDays ?? '?'}d`
           : null;
 
-      const meta = [cost, transit].filter(Boolean).join(' • ');
-
       return {
         code,
-        label: `${s.ServiceName} (${code})`,
-        meta
+        name: s.ServiceName,
+        price: cost,
+        transit
       };
     });
   }, [services]);
@@ -770,21 +677,60 @@ export default function BuyApcLabelButton({
     });
   }
 
-  const labelBtn: React.CSSProperties = {
-    border: '1px solid rgba(15,23,42,0.14)',
-    borderRadius: 12,
-    padding: '8px 10px',
-    background: '#fff',
-    cursor: 'pointer',
-    font: 'inherit',
-    fontWeight: 900,
-    boxShadow: '0 6px 18px rgba(15,23,42,0.06)',
-    textDecoration: 'none',
-    color: '#0f172a',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8
-  };
+  /* =========================
+     Derived state for the UI
+  ========================= */
+
+  /** Everything APC needs from the warehouse before services can be quoted. */
+  const warehouseReady = Boolean(
+    pickup.companyName.trim() &&
+      pickup.address1.trim() &&
+      pickup.city.trim() &&
+      pickup.postcode.trim() &&
+      normalizePhone(pickup.phone)
+  );
+
+  const pickupLine = [
+    pickup.companyName.trim(),
+    pickup.address1.trim(),
+    pickup.city.trim(),
+    normalizePostcode(pickup.postcode)
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  /**
+   * Per-field problems, so the form can say what is wrong next to the field
+   * rather than only as one line at the bottom after pressing Purchase.
+   */
+  const fieldErrors = useMemo(() => {
+    const e: Record<string, string> = {};
+    if (!delivery) return e;
+
+    if (!delivery.name.trim()) e.name = 'Required';
+    if (!delivery.address1.trim()) e.address1 = 'Required';
+    if (!delivery.postcode.trim()) e.postcode = 'Required';
+    if (upper(delivery.countryCode || 'GB') === 'GB' && !delivery.town.trim()) {
+      e.town = 'Required for UK addresses';
+    }
+    if (!normalizePhone(delivery.phone) && !normalizePhone(delivery.mobile)) {
+      e.phone = 'Phone or mobile needed (6-15 digits)';
+    }
+    if (weightInput.trim() !== '') {
+      const n = Number(weightInput);
+      if (!Number.isFinite(n) || n <= 0) e.weight = 'Must be a positive number of grams';
+    }
+    const val = Number(goods.valuePounds || '0');
+    if (!Number.isFinite(val) || val < 1) e.value = 'At least £1';
+
+    return e;
+  }, [delivery, weightInput, goods.valuePounds]);
+
+  const blocker = validate();
+  const canPurchase = !isPending && !blocker && warehouseReady && !purchased;
+
+  const setD = (patch: Partial<DeliveryForm>) =>
+    setDelivery((prev) => (prev ? { ...prev, ...patch } : prev));
 
   /* =========================
      Render
@@ -793,6 +739,7 @@ export default function BuyApcLabelButton({
     <>
       <button
         type="button"
+        className={css.trigger}
         onClick={() => {
           setOpen(true);
           setMsg(null);
@@ -800,669 +747,468 @@ export default function BuyApcLabelButton({
           setShipmentId(null);
           setServicesError(null);
         }}
-        style={{
-          border: '1px solid rgba(15,23,42,0.20)',
-          borderRadius: 12,
-          padding: '8px 12px',
-          background: '#fff',
-          cursor: 'pointer',
-          font: 'inherit',
-          fontWeight: 900,
-          boxShadow: '0 6px 18px rgba(15,23,42,0.08)'
-        }}
         title={mode === 'test' ? 'Buy APC label (TEST)' : 'Buy APC label (LIVE)'}
       >
-        🚚 Buy APC Label {mode === 'test' ? '(TEST)' : '(LIVE)'}
+        🚚 Buy APC Label
       </button>
 
       {!open ? null : (
-        <div
-          aria-modal="true"
-          role="dialog"
-          aria-labelledby="apc-modal-title"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            display: 'grid',
-            placeItems: 'center'
-          }}
-        >
-          {/* overlay */}
-          <div
-            onClick={closeModal}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(2,6,23,0.55)',
-              backdropFilter: 'blur(4px)',
-              zIndex: 0
-            }}
-          />
+        <div className={css.overlay} role="dialog" aria-modal="true" aria-labelledby="apc-title">
+          <div className={css.scrim} onClick={closeModal} />
 
-          {/* modal */}
-          <div
-            style={{
-              position: 'relative',
-              width: 'min(1040px, 96vw)',
-              maxHeight: '92vh',
-              borderRadius: 18,
-              overflow: 'hidden',
-              background: 'linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%)',
-              boxShadow: '0 30px 100px rgba(2,6,23,0.35)',
-              display: 'grid',
-              gridTemplateRows: 'auto 1fr auto',
-              zIndex: 1
-            }}
-          >
-            {/* header */}
-            <div
-              style={{
-                padding: '14px 16px',
-                borderBottom: '1px solid rgba(15,23,42,0.10)',
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                alignItems: 'center',
-                gap: 12
-              }}
-            >
+          <div className={css.modal}>
+            {/* ── Header ── */}
+            <div className={css.header}>
               <div>
-                <div
-                  id="apc-modal-title"
-                  style={{ fontWeight: 950, fontSize: 16, color: '#0f172a' }}
-                >
-                  Buy APC Label {mode === 'test' ? '(TEST)' : '(LIVE)'}
-                </div>
-                <div style={{ color: 'rgba(15,23,42,0.60)', fontSize: 13, marginTop: 3 }}>
-                  Select a service from APC (recommended). If you already know the code, you can
-                  type it manually. <span style={{ color: 'rgba(15,23,42,0.45)' }}>Order:</span>{' '}
-                  <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
-                    {orderId}
+                <h2 id="apc-title" className={css.title}>
+                  Buy APC Label
+                  <span className={`${css.envTag} ${mode === 'live' ? css.envTagLive : ''}`}>
+                    {mode === 'test' ? 'TEST' : 'LIVE'}
                   </span>
-                </div>
+                </h2>
+                <p className={css.sub}>
+                  Order <span className={css.mono}>{orderId}</span>
+                </p>
               </div>
-
-              <button
-                aria-label="Close"
-                onClick={closeModal}
-                style={{
-                  border: '1px solid rgba(15,23,42,0.12)',
-                  background: '#fff',
-                  width: 38,
-                  height: 38,
-                  borderRadius: 14,
-                  cursor: 'pointer',
-                  fontWeight: 900
-                }}
-              >
+              <button className={css.close} aria-label="Close" onClick={closeModal}>
                 ✕
               </button>
             </div>
 
-            {/* body */}
-            <div style={{ padding: 16, overflow: 'auto' }}>
-              {/* TOP CONTROLS */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1.25fr 0.8fr 1fr auto',
-                  gap: 12,
-                  alignItems: 'end'
-                }}
-              >
-                <Field label="Weight (grams)" hint={prettyKg}>
-                  <input
-                    value={weightInput}
-                    onChange={(e) => setWeightInput(e.target.value)}
-                    placeholder="auto"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    style={control}
-                  />
-                </Field>
+            {/* ── Body ── */}
+            <div className={css.body}>
+              {/* Purchased: the form is done, so lead with the result. */}
+              {purchased && (
+                <div className={`${css.banner} ${css.bannerOk}`}>
+                  <span className={css.bannerTitle}>Label purchased</span>
+                  <span>
+                    Waybill <span className={css.mono}>{waybill ?? '-'}</span>. The label is on
+                    the order, and tracking can be emailed from there.
+                  </span>
+                </div>
+              )}
 
-                <Field label="Service (APC Product Code)" hint={serviceHint}>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              {/* The single most common reason this screen does not work. */}
+              {!warehouseReady && (
+                <div className={`${css.banner} ${css.bannerWarn}`}>
+                  <span className={css.bannerTitle}>Collection address not set up</span>
+                  <span>
+                    APC needs the warehouse address before it can quote a service. Add it once in
+                    Settings and every label will use it.
+                  </span>
+                  <a className={css.linkBtn} href="/admin/settings?tab=shipping" style={{ justifySelf: 'start' }}>
+                    Open shipping settings
+                  </a>
+                </div>
+              )}
+
+              {msg && !purchased && (
+                <div className={`${css.banner} ${css.bannerErr}`}>
+                  <span>{msg}</span>
+                </div>
+              )}
+
+              {/* ── Collection from ── */}
+              <section className={css.card}>
+                <div className={css.cardHead}>
+                  <h3 className={css.cardTitle}>Collection from</h3>
+                </div>
+                <div className={css.pickupRow}>
+                  <span className={css.pickupAddr}>
+                    {pickupLine || 'No collection address saved yet.'}
+                  </span>
+                  <a className={css.linkBtn} href="/admin/settings?tab=shipping">
+                    Edit in settings
+                  </a>
+                </div>
+              </section>
+
+              {/* ── Parcel ── */}
+              <section className={css.card}>
+                <div className={css.cardHead}>
+                  <h3 className={css.cardTitle}>Parcel</h3>
+                </div>
+                <div className={css.grid3}>
+                  <Field label="Weight (grams)" hint={prettyKg} error={fieldErrors.weight}>
+                    <input
+                      className={`${css.input} ${fieldErrors.weight ? css.inputErr : ''}`}
+                      inputMode="numeric"
+                      value={weightInput}
+                      onChange={(e) => setWeightInput(e.target.value)}
+                      placeholder="e.g. 1000"
+                    />
+                  </Field>
+
+                  <Field label="Item type">
                     <select
-                      value={codeInput.trim() ? upper(codeInput) : ''}
-                      onChange={(e) => setCodeInput(upper(e.target.value))}
-                      style={controlSelect}
-                      disabled={servicesLoading}
+                      className={css.select}
+                      value={itemType}
+                      onChange={(e) => setItemType(e.target.value as ItemType)}
                     >
-                      <option value="">
-                        {services.length ? 'Select a service…' : 'No services loaded'}
-                      </option>
-
-                      {serviceOptions.map((o) => (
-                        <option key={o.code} value={o.code}>
-                          {o.label}
-                          {o.meta ? `: ${o.meta}` : ''}
-                        </option>
-                      ))}
+                      <option value="PARCEL">Parcel</option>
+                      <option value="LIQUIDS">Liquids</option>
                     </select>
+                  </Field>
 
-                    <button
-                      type="button"
-                      onClick={loadApcServices}
-                      disabled={servicesLoading}
-                      style={{
-                        height: 44,
-                        borderRadius: 14,
-                        padding: '0 14px',
-                        border: '1px solid rgba(15,23,42,0.14)',
-                        background: '#fff',
-                        cursor: 'pointer',
-                        fontWeight: 950,
-                        whiteSpace: 'nowrap',
-                        opacity: servicesLoading ? 0.75 : 1
-                      }}
-                      title="Fetch available APC services for these postcodes"
-                    >
-                      {servicesLoading ? 'Loading…' : services.length ? 'Reload' : 'Load'}
-                    </button>
-                  </div>
-                </Field>
+                  <Field label="Collection date" hint="No past dates">
+                    <input
+                      className={css.input}
+                      type="date"
+                      min={tomorrowISO}
+                      value={collectionDateISO}
+                      onChange={(e) => setCollectionDateISO(e.target.value)}
+                    />
+                  </Field>
+                </div>
+              </section>
 
-                <Field label="Item Type" hint=" ">
-                  <select
-                    value={itemType}
-                    onChange={(e) => {
-                      const v = (e.target.value as ItemType) ?? 'PARCEL';
-                      setItemType(v);
-                      setServices([]);
-                      setServicesError(null);
-                    }}
-                    style={controlSelect}
-                  >
-                    <option value="PARCEL">PARCEL</option>
-                    <option value="LIQUIDS">LIQUIDS</option>
-                  </select>
-                </Field>
-
-                <Field label="Collection date" hint="No past dates">
-                  <input
-                    type="date"
-                    min={tomorrowISO}
-                    value={collectionDateISO}
-                    onChange={(e) => {
-                      setCollectionDateISO(e.target.value);
-                      setServices([]);
-                      setServicesError(null);
-                    }}
-                    style={control}
-                  />
-                </Field>
-
-                <div style={{ display: 'grid', gridTemplateRows: '18px 44px 16px', gap: 6 }}>
-                  <span style={{ ...labelStyle, opacity: 0 }}>Reset</span>
+              {/* ── Service ── */}
+              <section className={css.card}>
+                <div className={css.cardHead}>
+                  <h3 className={css.cardTitle}>Service</h3>
                   <button
                     type="button"
-                    onClick={resetAll}
-                    style={{
-                      height: 44,
-                      borderRadius: 14,
-                      padding: '0 14px',
-                      border: '1px solid rgba(15,23,42,0.14)',
-                      background: '#fff',
-                      cursor: 'pointer',
-                      fontWeight: 950,
-                      boxShadow: '0 8px 20px rgba(15,23,42,0.06)'
-                    }}
-                    title="Reset form to defaults"
+                    className={css.advancedToggle}
+                    onClick={() => void loadApcServices()}
+                    disabled={servicesLoading || !warehouseReady}
                   >
-                    Reset
+                    {servicesLoading ? 'Loading…' : 'Refresh prices'}
                   </button>
-                  <span style={hintStyle} />
                 </div>
-              </div>
 
-              {/* Manual override (kept as fallback) */}
-              <div style={{ marginTop: 10 }}>
-                <Field
-                  label="Manual Product Code (optional override)"
-                  hint="Only needed if you want to type a code directly"
-                >
-                  <input
-                    value={codeInput}
-                    onChange={(e) => setCodeInput(upper(e.target.value))}
-                    placeholder="e.g. APCND16"
-                    style={control}
-                  />
-                </Field>
-              </div>
+                {servicesLoading && <p className={css.hint}>Asking APC for available services…</p>}
 
-              <div style={subtleDivider()} />
+                {!servicesLoading && servicesError && (
+                  <div className={`${css.banner} ${css.bannerErr}`}>
+                    <span>{servicesError}</span>
+                  </div>
+                )}
 
-              {/* TWO PANELS */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(320px,1fr) minmax(320px,1fr)',
-                  gap: 14
-                }}
-              >
-                {/* Pickup */}
-                <div style={card}>
-                  <div style={cardTitle}>Pickup (APC)</div>
+                {!servicesLoading && !servicesError && services.length === 0 && (
+                  <p className={css.hint}>
+                    {warehouseReady
+                      ? 'No services returned for this route, weight and date. Try a different collection date, or type a code under Advanced.'
+                      : 'Add the collection address above to see prices.'}
+                  </p>
+                )}
 
-                  <div style={{ display: 'grid', gap: 12 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      <Field label="Company Name">
-                        <input
-                          value={pickup.companyName}
-                          onChange={(e) =>
-                            setPickup((p) => ({ ...p, companyName: e.target.value }))
-                          }
-                          style={control}
-                        />
-                      </Field>
-                      <Field label="Contact Name" hint="Defaults to company name if blank">
-                        <input
-                          value={pickup.contactName}
-                          onChange={(e) =>
-                            setPickup((p) => ({ ...p, contactName: e.target.value }))
-                          }
-                          style={control}
-                        />
-                      </Field>
-                    </div>
+                {services.length > 0 && (
+                  <div className={css.serviceList}>
+                    {serviceOptions.map((o) => {
+                      const selected = upper(codeInput.trim()) === o.code;
+                      return (
+                        <button
+                          type="button"
+                          key={o.code}
+                          className={`${css.service} ${selected ? css.serviceOn : ''}`}
+                          aria-pressed={selected}
+                          onClick={() => setCodeInput(o.code)}
+                        >
+                          <span>
+                            <span className={css.serviceName}>{o.name}</span>
+                            <br />
+                            <span className={css.serviceCode}>{o.code}</span>
+                          </span>
+                          <span className={css.serviceMeta}>
+                            {o.price && <span className={css.servicePrice}>{o.price}</span>}
+                            {o.transit && (
+                              <>
+                                <br />
+                                {o.transit}
+                              </>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      <Field label="Phone" hint="Digits only (6–15)">
-                        <input
-                          value={pickup.phone}
-                          onChange={(e) => setPickup((p) => ({ ...p, phone: e.target.value }))}
-                          style={control}
-                        />
-                      </Field>
-                      <Field label="Email" hint="Optional">
-                        <input
-                          value={pickup.email}
-                          onChange={(e) => setPickup((p) => ({ ...p, email: e.target.value }))}
-                          style={control}
-                        />
-                      </Field>
-                    </div>
+                <div className={css.advanced}>
+                  <button
+                    type="button"
+                    className={css.advancedToggle}
+                    aria-expanded={showAdvanced}
+                    onClick={() => setShowAdvanced((v) => !v)}
+                  >
+                    {showAdvanced ? '▾' : '▸'} Advanced
+                  </button>
 
-                    <Field label="Address Line 1">
-                      <input
-                        value={pickup.address1}
-                        onChange={(e) => setPickup((p) => ({ ...p, address1: e.target.value }))}
-                        placeholder="e.g. Unit C 45 Riverside Way"
-                        style={control}
-                      />
-                    </Field>
-
-                    <Field label="Address Line 2" hint="Optional">
-                      <input
-                        value={pickup.address2}
-                        onChange={(e) => setPickup((p) => ({ ...p, address2: e.target.value }))}
-                        style={control}
-                      />
-                    </Field>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  {showAdvanced && (
+                    <div style={{ marginTop: 10 }}>
                       <Field
-                        label="Town / City (post town)"
-                        hint="Royal Mail post town for the postcode"
+                        label="Product code"
+                        hint="Only if APC gave you a specific code. Overrides the choice above."
                       >
                         <input
-                          value={pickup.city}
-                          onChange={(e) => setPickup((p) => ({ ...p, city: e.target.value }))}
-                          placeholder="Uxbridge / Hayes"
-                          style={control}
-                        />
-                      </Field>
-                      <Field label="Postcode">
-                        <input
-                          value={pickup.postcode}
-                          onChange={(e) =>
-                            setPickup((p) => ({ ...p, postcode: upper(e.target.value) }))
-                          }
-                          style={control}
-                        />
-                      </Field>
-                    </div>
-
-                    <Field label="Country" hint="2-letter code (GB)">
-                      <input
-                        value={pickup.countryCode}
-                        onChange={(e) =>
-                          setPickup((p) => ({ ...p, countryCode: upper(e.target.value) }))
-                        }
-                        style={{ ...control, maxWidth: 140 }}
-                      />
-                    </Field>
-                  </div>
-                </div>
-
-                {/* Delivery */}
-                <div style={card}>
-                  <div style={cardTitle}>Delivery (from order)</div>
-
-                  {!delivery ? (
-                    <div style={{ color: 'rgba(15,23,42,0.55)', fontSize: 14 }}>
-                      Fetching shipping address…
-                    </div>
-                  ) : (
-                    <div style={{ display: 'grid', gap: 12 }}>
-                      <Field label="Name">
-                        <input
-                          value={delivery.name}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, name: e.target.value } : d))
-                          }
-                          style={control}
-                        />
-                      </Field>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                        <Field label="Phone" hint="Digits only (6–15)">
-                          <input
-                            value={delivery.phone}
-                            onChange={(e) =>
-                              setDelivery((d) => (d ? { ...d, phone: e.target.value } : d))
-                            }
-                            style={control}
-                          />
-                        </Field>
-                        <Field label="Mobile (optional)" hint="Backup number">
-                          <input
-                            value={delivery.mobile}
-                            onChange={(e) =>
-                              setDelivery((d) => (d ? { ...d, mobile: e.target.value } : d))
-                            }
-                            style={control}
-                          />
-                        </Field>
-                      </div>
-
-                      <Field label="Email" hint="Defaults to order contact email if empty">
-                        <input
-                          value={delivery.email}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, email: e.target.value } : d))
-                          }
-                          style={control}
-                        />
-                      </Field>
-
-                      <Field label="Address Line 1">
-                        <input
-                          value={delivery.address1}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, address1: e.target.value } : d))
-                          }
-                          style={control}
-                        />
-                      </Field>
-
-                      <Field label="Address Line 2" hint="Optional">
-                        <input
-                          value={delivery.address2}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, address2: e.target.value } : d))
-                          }
-                          style={control}
-                        />
-                      </Field>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                        <Field label="City / Locality" hint="Borough / locality (optional)">
-                          <input
-                            value={delivery.city}
-                            onChange={(e) =>
-                              setDelivery((d) => (d ? { ...d, city: e.target.value } : d))
-                            }
-                            style={control}
-                          />
-                        </Field>
-                        <Field label="Town (Royal Mail post town)" hint="APC uses this as “City”">
-                          <input
-                            value={delivery.town}
-                            onChange={(e) =>
-                              setDelivery((d) => (d ? { ...d, town: e.target.value } : d))
-                            }
-                            style={control}
-                          />
-                        </Field>
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                        <Field label="Postcode">
-                          <input
-                            value={delivery.postcode}
-                            onChange={(e) =>
-                              setDelivery((d) =>
-                                d ? { ...d, postcode: upper(e.target.value) } : d
-                              )
-                            }
-                            style={control}
-                          />
-                        </Field>
-                        <Field label="Country" hint="2-letter code (GB)">
-                          <input
-                            value={delivery.countryCode}
-                            onChange={(e) =>
-                              setDelivery((d) =>
-                                d ? { ...d, countryCode: upper(e.target.value) } : d
-                              )
-                            }
-                            style={{ ...control, maxWidth: 140 }}
-                          />
-                        </Field>
-                      </div>
-
-                      <Field label="County (optional)" hint="Optional">
-                        <input
-                          value={delivery.county}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, county: e.target.value } : d))
-                          }
-                          style={control}
-                        />
-                      </Field>
-
-                      <Field label="Instructions (optional)" hint="Delivery notes for driver">
-                        <textarea
-                          value={delivery.instructions}
-                          onChange={(e) =>
-                            setDelivery((d) => (d ? { ...d, instructions: e.target.value } : d))
-                          }
-                          rows={2}
-                          style={textareaStyle}
+                          className={css.input}
+                          value={codeInput}
+                          onChange={(e) => setCodeInput(upper(e.target.value))}
+                          placeholder="e.g. APCND16"
                         />
                       </Field>
                     </div>
                   )}
                 </div>
-              </div>
+              </section>
 
-              <div style={subtleDivider()} />
-
-              {/* GOODS */}
-              <div style={card}>
-                <div style={cardTitle}>Goods</div>
-
-                <div style={{ display: 'grid', gap: 12 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 12 }}>
-                    <Field label="Declared Value (£)" hint="Minimum £1">
-                      <input
-                        value={goods.valuePounds}
-                        onChange={(e) => setGoods((g) => ({ ...g, valuePounds: e.target.value }))}
-                        inputMode="decimal"
-                        style={control}
-                      />
-                    </Field>
-
-                    <Field label="Description" hint="Shown to APC">
-                      <input
-                        value={goods.description}
-                        onChange={(e) => setGoods((g) => ({ ...g, description: e.target.value }))}
-                        style={control}
-                      />
-                    </Field>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                    <label
-                      style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800 }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={goods.fragile}
-                        onChange={(e) => setGoods((g) => ({ ...g, fragile: e.target.checked }))}
-                      />
-                      Fragile
-                    </label>
-
-                    <label
-                      style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800 }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={goods.security}
-                        onChange={(e) => setGoods((g) => ({ ...g, security: e.target.checked }))}
-                      />
-                      Security
-                    </label>
-
-                    <label
-                      style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800 }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={goods.increasedLiability}
-                        onChange={(e) =>
-                          setGoods((g) => ({ ...g, increasedLiability: e.target.checked }))
-                        }
-                      />
-                      Increased Liability (charges may apply)
-                    </label>
-                  </div>
+              {/* ── Deliver to ── */}
+              <section className={css.card}>
+                <div className={css.cardHead}>
+                  <h3 className={css.cardTitle}>Deliver to</h3>
                 </div>
-              </div>
 
-              {/* messages */}
-              {msg && (
-                <div
-                  style={{
-                    marginTop: 14,
-                    padding: '12px 14px',
-                    borderRadius: 14,
-                    background: 'rgba(15,23,42,0.04)',
-                    border: '1px solid rgba(15,23,42,0.08)',
-                    color: '#0f172a',
-                    fontSize: 13,
-                    fontWeight: 800,
-                    wordBreak: 'break-word'
-                  }}
-                >
-                  {msg}
+                {!delivery ? (
+                  <p className={css.hint}>Loading the delivery address from the order…</p>
+                ) : (
+                  <>
+                    <div className={css.grid2}>
+                      <Field label="Name" required error={fieldErrors.name}>
+                        <input
+                          className={`${css.input} ${fieldErrors.name ? css.inputErr : ''}`}
+                          value={delivery.name}
+                          onChange={(e) => setD({ name: e.target.value })}
+                        />
+                      </Field>
+                      <Field
+                        label="Email"
+                        hint="Defaults to the order contact email"
+                      >
+                        <input
+                          className={css.input}
+                          value={delivery.email}
+                          onChange={(e) => setD({ email: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+
+                    <div className={css.grid2} style={{ marginTop: 12 }}>
+                      <Field label="Phone" required error={fieldErrors.phone} hint="Digits only">
+                        <input
+                          className={`${css.input} ${fieldErrors.phone ? css.inputErr : ''}`}
+                          value={delivery.phone}
+                          onChange={(e) => setD({ phone: e.target.value })}
+                        />
+                      </Field>
+                      <Field label="Mobile" hint="Backup number, optional">
+                        <input
+                          className={css.input}
+                          value={delivery.mobile}
+                          onChange={(e) => setD({ mobile: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+
+                    <div className={css.grid2} style={{ marginTop: 12 }}>
+                      <Field label="Address line 1" required error={fieldErrors.address1}>
+                        <input
+                          className={`${css.input} ${fieldErrors.address1 ? css.inputErr : ''}`}
+                          value={delivery.address1}
+                          onChange={(e) => setD({ address1: e.target.value })}
+                        />
+                      </Field>
+                      <Field label="Address line 2" hint="Optional">
+                        <input
+                          className={css.input}
+                          value={delivery.address2}
+                          onChange={(e) => setD({ address2: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+
+                    <div className={css.grid3} style={{ marginTop: 12 }}>
+                      <Field
+                        label="Town"
+                        required
+                        error={fieldErrors.town}
+                        hint="Royal Mail post town"
+                      >
+                        <input
+                          className={`${css.input} ${fieldErrors.town ? css.inputErr : ''}`}
+                          value={delivery.town}
+                          onChange={(e) => setD({ town: e.target.value })}
+                        />
+                      </Field>
+                      <Field label="Postcode" required error={fieldErrors.postcode}>
+                        <input
+                          className={`${css.input} ${fieldErrors.postcode ? css.inputErr : ''}`}
+                          value={delivery.postcode}
+                          onChange={(e) => setD({ postcode: upper(e.target.value) })}
+                        />
+                      </Field>
+                      <Field label="Country" hint="2-letter code">
+                        <input
+                          className={css.input}
+                          value={delivery.countryCode}
+                          onChange={(e) => setD({ countryCode: upper(e.target.value) })}
+                        />
+                      </Field>
+                    </div>
+
+                    <div className={css.advanced}>
+                      <button
+                        type="button"
+                        className={css.advancedToggle}
+                        aria-expanded={showMoreDelivery}
+                        onClick={() => setShowMoreDelivery((v) => !v)}
+                      >
+                        {showMoreDelivery ? '▾' : '▸'} Locality, county and driver instructions
+                      </button>
+
+                      {showMoreDelivery && (
+                        <div className={css.grid3} style={{ marginTop: 10 }}>
+                          <Field label="Locality" hint="Borough, optional">
+                            <input
+                              className={css.input}
+                              value={delivery.city}
+                              onChange={(e) => setD({ city: e.target.value })}
+                            />
+                          </Field>
+                          <Field label="County" hint="Optional">
+                            <input
+                              className={css.input}
+                              value={delivery.county}
+                              onChange={(e) => setD({ county: e.target.value })}
+                            />
+                          </Field>
+                          <Field label="Instructions" hint="Notes for the driver">
+                            <textarea
+                              className={css.textarea}
+                              rows={2}
+                              value={delivery.instructions}
+                              onChange={(e) => setD({ instructions: e.target.value })}
+                            />
+                          </Field>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </section>
+
+              {/* ── Goods ── */}
+              <section className={css.card}>
+                <div className={css.cardHead}>
+                  <h3 className={css.cardTitle}>Goods</h3>
                 </div>
-              )}
+                <div className={css.grid2}>
+                  <Field label="Declared value (£)" required error={fieldErrors.value}>
+                    <input
+                      className={`${css.input} ${fieldErrors.value ? css.inputErr : ''}`}
+                      inputMode="decimal"
+                      value={goods.valuePounds}
+                      onChange={(e) => setGoods({ ...goods, valuePounds: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Description" hint="Shown to APC">
+                    <input
+                      className={css.input}
+                      value={goods.description}
+                      onChange={(e) => setGoods({ ...goods, description: e.target.value })}
+                    />
+                  </Field>
+                </div>
 
-              {/* ✅ After purchase: show label links + tracking */}
-              {(shipmentId ?? waybill) && (
-                <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  {shipmentId && (
-                    <>
+                <div className={css.checks}>
+                  <label className={css.check}>
+                    <input
+                      type="checkbox"
+                      checked={goods.fragile}
+                      onChange={(e) => setGoods({ ...goods, fragile: e.target.checked })}
+                    />
+                    Fragile
+                  </label>
+                  <label className={css.check}>
+                    <input
+                      type="checkbox"
+                      checked={goods.security}
+                      onChange={(e) => setGoods({ ...goods, security: e.target.checked })}
+                    />
+                    Security
+                  </label>
+                  <label className={css.check}>
+                    <input
+                      type="checkbox"
+                      checked={goods.increasedLiability}
+                      onChange={(e) =>
+                        setGoods({ ...goods, increasedLiability: e.target.checked })
+                      }
+                    />
+                    Increased liability (charges may apply)
+                  </label>
+                </div>
+              </section>
+
+              {purchased && (
+                <section className={css.card}>
+                  <div className={css.cardHead}>
+                    <h3 className={css.cardTitle}>Label</h3>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {shipmentId && (
                       <a
+                        className={css.linkBtn}
                         href={`/api/admin/shipments/${shipmentId}/label`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={labelBtn}
-                        title="Open the label for this shipment"
                       >
-                        🏷️ Open label
+                        Open label
                       </a>
-
-                      <a
-                        href={`/api/admin/shipments/${shipmentId}/label?download=1`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={labelBtn}
-                        title="Download the label file"
-                      >
-                        ⬇️ Download label
-                      </a>
-                    </>
-                  )}
-
-                  <a
-                    href={`/api/admin/orders/${orderId}/labels/latest`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={labelBtn}
-                    title="Open the latest label for this order"
-                  >
-                    🧾 Latest label (order)
-                  </a>
-
-                  {waybill && (
+                    )}
                     <a
-                      href={`https://apc-overnight.com/recexpress/tracking/?consignment=${encodeURIComponent(
-                        waybill
-                      )}`}
+                      className={css.linkBtn}
+                      href={`/api/admin/orders/${orderId}/labels/latest`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={labelBtn}
-                      title="Track on APC"
                     >
-                      📍 Track (APC)
+                      Latest label for this order
                     </a>
-                  )}
-                </div>
+                    {waybill && (
+                      <a
+                        className={css.linkBtn}
+                        href={`https://apc-overnight.com/recexpress/tracking/?consignment=${encodeURIComponent(
+                          waybill
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Track on APC
+                      </a>
+                    )}
+                  </div>
+                </section>
               )}
             </div>
 
-            {/* footer */}
-            <div
-              style={{
-                padding: 12,
-                borderTop: '1px solid rgba(15,23,42,0.10)',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: 10,
-                background: '#fff'
-              }}
-            >
-              <button
-                type="button"
-                onClick={closeModal}
-                style={{
-                  height: 42,
-                  border: '1px solid rgba(15,23,42,0.14)',
-                  borderRadius: 14,
-                  padding: '0 14px',
-                  background: '#fff',
-                  fontWeight: 950,
-                  cursor: 'pointer'
-                }}
+            {/* ── Footer ── */}
+            <div className={css.footer}>
+              {/* Say what is missing before Purchase is pressed, rather than
+                  leaving a disabled button with no explanation. */}
+              <span
+                className={`${css.footerNote} ${blocker && !purchased ? css.footerNoteErr : ''}`}
               >
-                Close
-              </button>
+                {purchased
+                  ? 'Done. You can close this.'
+                  : !warehouseReady
+                    ? 'Add the collection address to continue.'
+                    : (blocker ?? 'Ready to purchase.')}
+              </span>
 
-              <button
-                type="button"
-                onClick={purchase}
-                disabled={isPending}
-                style={{
-                  height: 42,
-                  border: '1px solid rgba(2,6,23,0.9)',
-                  borderRadius: 14,
-                  padding: '0 16px',
-                  background: 'linear-gradient(180deg, #0f172a 0%, #020617 100%)',
-                  color: '#fff',
-                  fontWeight: 950,
-                  minWidth: 140,
-                  cursor: 'pointer',
-                  opacity: isPending ? 0.75 : 1,
-                  boxShadow: '0 10px 26px rgba(2,6,23,0.22)'
-                }}
-              >
-                {isPending ? 'Purchasing…' : 'Purchase'}
-              </button>
+              <div className={css.actions}>
+                <button type="button" className={css.ghost} onClick={closeModal}>
+                  {purchased ? 'Done' : 'Cancel'}
+                </button>
+                {!purchased && (
+                  <button
+                    type="button"
+                    className={css.primary}
+                    onClick={purchase}
+                    disabled={!canPurchase}
+                  >
+                    {isPending ? <span className={css.spin}>⏳</span> : 'Purchase label'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
