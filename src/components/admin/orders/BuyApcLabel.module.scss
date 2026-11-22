@@ -155,6 +155,7 @@ $ok: #047857;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  align-items: start;
 
   @media (max-width: 680px) {
     grid-template-columns: 1fr;
@@ -165,6 +166,7 @@ $ok: #047857;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+  align-items: start;
 
   @media (max-width: 680px) {
     grid-template-columns: 1fr;
@@ -176,6 +178,11 @@ $ok: #047857;
   display: grid;
   gap: 5px;
   min-width: 0;
+  /* Pack rows to the top. Grid items stretch to the tallest cell in the row,
+     and without this the spare height was shared between the label and input
+     rows, so a field with no hint pushed its input lower than its neighbours.
+     That is why Postcode sat below Town, and Item type below Weight. */
+  align-content: start;
 }
 
 .label {

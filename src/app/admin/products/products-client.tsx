@@ -20,6 +20,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PopoverMenu from '@/components/admin/ui/PopoverMenu';
+import popover from '@/components/admin/ui/PopoverMenu.module.scss';
 import styles from './Products.module.scss';
 import { inventoryLabel } from '@/lib/stock';
 
@@ -95,7 +97,6 @@ export default function ProductsClient() {
   const [totalPages, setTotalPages] = useState(1);
   const [loadErr, setLoadErr] = useState<string | null>(null);
 
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   // bulk select
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -172,9 +173,9 @@ export default function ProductsClient() {
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
+      // The row menu closes itself (see PopoverMenu); only the collection
+      // filter still needs an outside-click handler here.
       const target = e.target as Node;
-      const menuWrap = (target as Element)?.closest?.('[data-menu-id]');
-      if (!menuWrap) setOpenMenu(null);
       if (filterRef.current && !filterRef.current.contains(target)) setCollectionOpen(false);
     };
     document.addEventListener('click', onDocClick);
@@ -792,28 +793,47 @@ export default function ProductsClient() {
                           </button>
                         )}
 
-                        <div className={styles.menuWrap} data-menu-id={r.id}>
-                          <button
-                            className={styles.iconBtn}
-                            title="More"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenu((id) => (id === r.id ? null : r.id));
-                            }}
-                          >
-                            <MoreVertical size={16} />
-                          </button>
-
-                          {openMenu === r.id && (
-                            <div className={styles.menu}>
-                              <Link href={`/admin/products/${r.id}`}>Edit</Link>
-                              <button onClick={() => duplicate(r.id)}>Duplicate</button>
-                              <button className={styles.danger} onClick={() => remove(r)}>
+                        {/* Portalled: the table sits in a `.tableWrap` with
+                            `overflow: auto`, which clipped the old absolutely
+                            positioned menu at the table edge. */}
+                        <PopoverMenu
+                          className={styles.iconBtn}
+                          title="More"
+                          menuWidth={200}
+                          align="end"
+                          label={<MoreVertical size={16} />}
+                        >
+                          {(close) => (
+                            <>
+                              <Link
+                                className={popover.item}
+                                href={`/admin/products/${r.id}`}
+                                onClick={close}
+                              >
+                                Edit
+                              </Link>
+                              <button
+                                className={popover.item}
+                                onClick={() => {
+                                  close();
+                                  void duplicate(r.id);
+                                }}
+                              >
+                                Duplicate
+                              </button>
+                              <div className={popover.sep} />
+                              <button
+                                className={`${popover.item} ${popover.danger}`}
+                                onClick={() => {
+                                  close();
+                                  void remove(r);
+                                }}
+                              >
                                 Delete
                               </button>
-                            </div>
+                            </>
                           )}
-                        </div>
+                        </PopoverMenu>
                       </div>
                     </td>
                   </tr>

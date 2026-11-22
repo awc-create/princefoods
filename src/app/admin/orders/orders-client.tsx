@@ -7,10 +7,11 @@ import BuyApcLabelButton from '@/components/admin/orders/BuyApcLabelButton';
 import { useAdminUi } from '@/components/admin/ui/AdminUiProvider';
 import Badge, { orderStatusTone, paymentStatusTone } from '@/components/admin/ui/Badge';
 import EmptyState from '@/components/admin/ui/EmptyState';
+import PopoverMenu from '@/components/admin/ui/PopoverMenu';
 import useDebouncedValue from '@/components/admin/ui/useDebouncedValue';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 
 type OrderStatus = 'DRAFT' | 'PLACED' | 'PAID' | 'FULFILLED' | 'CANCELLED' | 'REFUNDED';
 type PaymentStatus =
@@ -532,25 +533,8 @@ export default function OrdersClient() {
 
 /* ---------------- mini menu ---------------- */
 function MiniActionsMenu({ order, onDone }: { order: ListItem; onDone?: () => void }) {
-  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const ref = useRef<HTMLDivElement>(null);
   const { toast, confirm, prompt } = useAdminUi();
-
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
-    }
-    document.addEventListener('mousedown', onClick);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onClick);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, []);
 
   async function run(path: string, body: unknown, successMsg: string) {
     try {
@@ -560,7 +544,6 @@ function MiniActionsMenu({ order, onDone }: { order: ListItem; onDone?: () => vo
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Action failed.');
     }
-    setOpen(false);
   }
 
   const isArchived = !!order.archivedAt;
@@ -568,45 +551,17 @@ function MiniActionsMenu({ order, onDone }: { order: ListItem; onDone?: () => vo
   const label = order.displayId ?? order.id;
 
   return (
-    <div ref={ref} style={{ position: 'relative', display: 'inline-block' }}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        disabled={isPending}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title="More actions"
-        style={{
-          border: '1px solid #ddd',
-          borderRadius: 6,
-          padding: '2px 8px',
-          background: '#fff',
-          cursor: 'pointer',
-          font: 'inherit',
-          lineHeight: 1
-        }}
-      >
-        ⋯
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          aria-label="Order actions"
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: '110%',
-            background: '#fff',
-            color: '#111',
-            border: '1px solid #ddd',
-            borderRadius: 8,
-            minWidth: 220,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-            zIndex: 20,
-            padding: 6
-          }}
-        >
+    // Portalled: this table scrolls inside a container with overflowX: auto,
+    // which clipped the old absolutely positioned menu at the table edge.
+    <PopoverMenu
+      title="More actions"
+      menuWidth={240}
+      align="end"
+      disabled={isPending}
+      label={<span style={{ lineHeight: 1 }}>⋯</span>}
+    >
+      {() => (
+        <>
           <Link style={menuItemLink} href={`/admin/orders/${order.id}`}>
             View order
           </Link>
@@ -731,9 +686,9 @@ function MiniActionsMenu({ order, onDone }: { order: ListItem; onDone?: () => vo
               Unarchive
             </button>
           )}
-        </div>
+        </>
       )}
-    </div>
+    </PopoverMenu>
   );
 }
 

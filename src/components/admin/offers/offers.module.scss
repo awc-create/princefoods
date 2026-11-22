@@ -568,16 +568,24 @@
 
 .actionsCell {
   text-align: right;
+  /* `width: 1%` with nowrap is the table idiom for "size this column to its
+     content". Without it the actions column was squeezed by the flexible
+     columns, so the four buttons wrapped one-per-line and made every row
+     four times taller than it needed to be. */
+  width: 1%;
+  white-space: nowrap;
 }
 
 .actions {
   display: inline-flex;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
 }
 
 .actionBtn {
+  /* Stops "Send email" breaking across two lines inside its own button. */
+  white-space: nowrap;
   height: 34px;
   padding: 0 12px;
   border-radius: 999px;

@@ -106,15 +106,23 @@ export default function MoreActions({
   };
   const menu: React.CSSProperties = {
     position: 'absolute',
-    top: '110%',
-    right: 0,
+    top: 'calc(100% + 6px)',
+    // Opens rightward from the button's left edge. It was `right: 0`, which
+    // anchors a 260px menu to the right edge of a ~90px button, so it
+    // extended ~170px to the LEFT — straight under the sidebar, since these
+    // buttons sit at the start of the content area.
+    left: 0,
     background: '#fff',
     color: '#111',
-    border: '1px solid #222',
+    border: '1px solid #e2e8f0',
     borderRadius: 10,
     minWidth: 260,
-    boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-    zIndex: 10
+    // Keeps the menu inside the viewport on a narrow window rather than
+    // pushing a horizontal scrollbar.
+    maxWidth: 'min(320px, calc(100vw - 32px))',
+    boxShadow: '0 12px 32px rgba(2,6,23,0.18)',
+    // Above cards, sticky headers and anything else on the order page.
+    zIndex: 100
   };
   const item: React.CSSProperties = {
     display: 'block',
