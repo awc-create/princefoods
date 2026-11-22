@@ -18,7 +18,6 @@ const ADMIN_API = path.join(process.cwd(), 'src', 'app', 'api', 'admin');
 
 /** Routes that legitimately authorise by something other than a session. */
 const ALLOWLIST = new Map([
-  ['cron/close-idle/route.ts', 'authorised by CRON_SECRET'],
   ['cron/expire-unpaid-orders/route.ts', 'authorised by CRON_SECRET'],
   ['staff/do-reset/route.ts', 'the single-use reset token IS the credential']
 ]);

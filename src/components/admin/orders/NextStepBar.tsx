@@ -66,7 +66,7 @@ export default function NextStepBar({
         });
         const j = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
         if (!res.ok || !j?.ok) throw new Error(j?.error ?? `Failed (${res.status})`);
-        toast.success('Customer emailed — this order is now on its way.');
+        toast.success('Customer emailed. This order is now on its way.');
         router.refresh();
       } catch (e) {
         toast.error(e instanceof Error ? e.message : 'Could not send the email.');

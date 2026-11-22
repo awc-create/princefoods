@@ -439,3 +439,99 @@ $item-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Section filter chips ===== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid $hairline;
+  background: $card2;
+  color: $muted;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    color: $text;
+    /* Literal rather than lighten($card2, 4%) — the global colour functions
+       are deprecated in Dart Sass 3 and this file imports no colour module. */
+    background: #1b1d23;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}
+
+.chipOn {
+  background: $brand;
+  border-color: $brand;
+  color: #fff;
+}
+
+/* ===== Grouped sections ===== */
+.group {
+  margin-top: clamp(22px, 3.4vw, 36px);
+}
+
+.groupTitle {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid $hairline;
+  color: $text;
+  font-size: clamp(15px, 1.7vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* ===== Ask box refinements ===== */
+
+/* Guidance sits above the fields, so it is read before the decision to fill
+   them rather than after. */
+.askLead {
+  margin: 0 0 12px;
+  color: $muted;
+  font-size: 14px;
+  line-height: 1.55;
+
+  strong {
+    color: $text;
+    font-weight: 600;
+  }
+}
+
+/* Name and email are optional extras, so they are visually quieter than the
+   question itself: smaller text, flatter background, no competing emphasis. */
+.askContact .askInput {
+  padding: 10px 13px;
+  font-size: 13.5px;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.07);
+
+  &:focus {
+    background: #0e1013;
+  }
+}
+
+/* The status line is the one thing that changes after submitting, so give it
+   room and a quiet background rather than letting it float between fields. */
+.askStatus {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.5;
+}

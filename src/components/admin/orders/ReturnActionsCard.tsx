@@ -53,8 +53,8 @@ interface ApiFail {
 }
 
 function pounds(pence: number | null | undefined) {
-  if (pence == null || Number.isNaN(pence)) return '—';
-  if (pence <= 0) return '—';
+  if (pence == null || Number.isNaN(pence)) return '-';
+  if (pence <= 0) return '-';
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(pence / 100);
 }
 
@@ -265,7 +265,7 @@ export default function ReturnActionsCard({ orderId }: { orderId: string }) {
                 const ok = await copyDebug(orderId, rc);
                 setMsg(
                   ok
-                    ? '📋 Debug info copied — send to dev'
+                    ? '📋 Debug info copied, send to dev'
                     : 'Could not copy debug info (browser blocked)'
                 );
               }}

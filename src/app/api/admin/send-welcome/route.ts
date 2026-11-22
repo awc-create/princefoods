@@ -61,7 +61,7 @@ export async function POST() {
         from,
         ...(replyTo ? { replyTo } : {}),
         to: u.email ?? '',
-        subject: 'Welcome to Prince Foods — finish your account',
+        subject: 'Welcome to Prince Foods: finish your account',
         html: `
           <p>Hi${u.firstName ? ' ' + u.firstName : ''},</p>
           <p>We’ve moved to our new site. Please finish setting up your account:</p>

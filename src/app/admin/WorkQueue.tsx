@@ -132,7 +132,7 @@ export default function WorkQueue() {
             fontWeight: 700
           }}
         >
-          ✅ All clear — nothing waiting. New orders will appear here.
+          ✅ All clear, nothing waiting. New orders will appear here.
         </div>
       )}
 

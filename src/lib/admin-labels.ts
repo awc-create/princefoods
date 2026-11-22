@@ -14,7 +14,7 @@
 const ORDER_STATUS: Record<string, string> = {
   DRAFT: 'Draft',
   PLACED: 'Awaiting payment',
-  PAID: 'Paid — ready to pack',
+  PAID: 'Paid, ready to pack',
   FULFILLED: 'Completed',
   CANCELLED: 'Cancelled',
   REFUNDED: 'Refunded'
@@ -57,7 +57,7 @@ export function paymentStatusLabel(status: string): string {
 
 const SHIPMENT_STATUS: Record<string, string> = {
   PENDING: 'Being booked',
-  BOOKED: 'Booked — waiting for label',
+  BOOKED: 'Booked, waiting for label',
   LABEL_READY: 'Label ready to print',
   SHIPPED: 'On its way',
   DELIVERED: 'Delivered',
@@ -150,7 +150,7 @@ export function shippingTempLabel(temp: string): string {
 /** LABEL_READY -> "Label ready". Used when we meet an enum we haven't mapped. */
 function titleise(raw: unknown): string {
   const s = String(raw ?? '').trim();
-  if (!s) return '—';
+  if (!s) return '-';
   if (s !== s.toUpperCase()) return s; // already human
   const words = s.toLowerCase().split(/[_\s]+/).filter(Boolean);
   if (!words.length) return s;

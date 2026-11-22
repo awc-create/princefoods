@@ -202,9 +202,9 @@ export default function OffersUsagePanel({
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{a.offerName ?? '—'}</div>
+                        <div className={styles.cellMain}>{a.offerName ?? '-'}</div>
                         <div className={styles.cellSub}>
-                          {a.offerId ? a.offerId.slice(0, 8) + '…' : '—'}
+                          {a.offerId ? a.offerId.slice(0, 8) + '…' : '-'}
                         </div>
                       </td>
 
@@ -227,16 +227,16 @@ export default function OffersUsagePanel({
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{a.email ?? '—'}</div>
+                        <div className={styles.cellMain}>{a.email ?? '-'}</div>
                         <div className={styles.cellSub}>
                           {a.userId ? `User ${a.userId.slice(0, 8)}…` : 'Guest'}
                         </div>
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{a.orderDisplayId ?? '—'}</div>
+                        <div className={styles.cellMain}>{a.orderDisplayId ?? '-'}</div>
                         <div className={styles.cellSub}>
-                          {a.orderPaymentStatus ?? a.orderStatus ?? '—'}
+                          {a.orderPaymentStatus ?? a.orderStatus ?? '-'}
                         </div>
                       </td>
 
@@ -245,15 +245,15 @@ export default function OffersUsagePanel({
                           -{penceToGBP((a.discountPence ?? 0) + (a.shippingDiscountPence ?? 0))}
                         </div>
                         <div className={styles.cellSub}>
-                          Sub {a.subtotalPence != null ? penceToGBP(a.subtotalPence) : '—'} • Ship{' '}
-                          {a.shippingPence != null ? penceToGBP(a.shippingPence) : '—'}
+                          Sub {a.subtotalPence != null ? penceToGBP(a.subtotalPence) : '-'} • Ship{' '}
+                          {a.shippingPence != null ? penceToGBP(a.shippingPence) : '-'}
                         </div>
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{a.offerName ?? '—'}</div>
+                        <div className={styles.cellMain}>{a.offerName ?? '-'}</div>
                         <div className={styles.cellSub}>
-                          {a.errorCode ?? (a.outcome === 'REJECTED' ? 'Invalid/blocked' : '—')}
+                          {a.errorCode ?? (a.outcome === 'REJECTED' ? 'Invalid/blocked' : '-')}
                         </div>
                       </td>
                     </tr>
@@ -303,19 +303,19 @@ export default function OffersUsagePanel({
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{r.offerName ?? '—'}</div>
+                        <div className={styles.cellMain}>{r.offerName ?? '-'}</div>
                         <div className={styles.cellSub}>{r.offerId.slice(0, 8)}…</div>
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{r.email ?? '—'}</div>
+                        <div className={styles.cellMain}>{r.email ?? '-'}</div>
                         <div className={styles.cellSub}>
                           {r.userId ? `User ${r.userId.slice(0, 8)}…` : 'Guest'}
                         </div>
                       </td>
 
                       <td>
-                        <div className={styles.cellMain}>{r.orderDisplayId ?? '—'}</div>
+                        <div className={styles.cellMain}>{r.orderDisplayId ?? '-'}</div>
                         <div className={styles.cellSub}>{r.orderId.slice(0, 8)}…</div>
                       </td>
 
@@ -327,7 +327,7 @@ export default function OffersUsagePanel({
 
                       <td>
                         <div className={styles.cellMain}>
-                          {r.orderPaymentStatus ?? r.orderStatus ?? '—'}
+                          {r.orderPaymentStatus ?? r.orderStatus ?? '-'}
                         </div>
                       </td>
                     </tr>

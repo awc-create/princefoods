@@ -2,7 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const CANDIDATE_KEYS = ['NEXT_PUBLIC_ADMIN_URL', 'NEXT_PUBLIC_SITE_URL', 'SITE_URL'];
+// These must mirror the lookup chain in src/lib/site-url.ts, in the same
+// order. They previously did not: NEXT_PUBLIC_ADMIN_URL was accepted here
+// while the checkout code read NEXT_PUBLIC_BASE_URL, so the guard passed on a
+// variable the code never consulted and Stripe was handed a localhost URL.
+// The admin URL is a different host and is deliberately NOT a candidate.
+const CANDIDATE_KEYS = ['NEXT_PUBLIC_SITE_URL', 'NEXT_PUBLIC_BASE_URL', 'SITE_URL'];
 
 const envFile = path.resolve(process.cwd(), '.env');
 const hasDotenv = fs.existsSync(envFile);

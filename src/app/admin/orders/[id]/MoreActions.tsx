@@ -320,7 +320,7 @@ export default function MoreActions({
                   disabled={busy !== null}
                   style={item}
                   role="menuitem"
-                  title="Hide from the main list — still searchable under Archived"
+                  title="Hide from the main list, still searchable under Archived"
                 >
                   {busy === 'archive' ? 'Archiving…' : '🗄️ Archive (hide from main list)'}
                 </button>

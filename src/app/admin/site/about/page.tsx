@@ -510,7 +510,7 @@ export default function AboutEditor() {
                   <input
                     className={s.input}
                     value={data.sections.ctaHeading}
-                    placeholder="e.g. Bringing Home Closer — One Meal at a Time."
+                    placeholder="e.g. Bringing Home Closer, One Meal at a Time."
                     onChange={(e) =>
                       setPatch({ sections: { ...data.sections, ctaHeading: e.target.value } })
                     }

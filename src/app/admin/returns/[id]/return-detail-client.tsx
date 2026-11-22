@@ -209,7 +209,7 @@ export default function ReturnDetailClient({ baseUrl, id }: { baseUrl: string; i
             </div>
 
             <div style={{ fontSize: 13, opacity: 0.85 }}>
-              Order: <b>#{rc.order.displayId}</b> — {rc.order.contactEmail}
+              Order: <b>#{rc.order.displayId}</b>, {rc.order.contactEmail}
             </div>
 
             <div style={{ fontSize: 12, opacity: 0.8 }}>
@@ -217,10 +217,10 @@ export default function ReturnDetailClient({ baseUrl, id }: { baseUrl: string; i
               {rc.shipment ? (
                 <>
                   <b>{rc.shipment.carrier}</b> ·{' '}
-                  {rc.shipment.trackingNumber ?? rc.shipment.waybill ?? '—'}
+                  {rc.shipment.trackingNumber ?? rc.shipment.waybill ?? '-'}
                 </>
               ) : (
-                '—'
+                '-'
               )}
             </div>
           </div>

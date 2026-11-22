@@ -333,7 +333,7 @@ export default function CelebrationSectionsBuilder({ value, onChange }: Props) {
                     <div className={s.mediaUploader}>
                       <MediaField
                         label="Celebration Media"
-                        modalTitle={`Media Library — ${getCelebrationFolderName(row)}`}
+                        modalTitle={`Media Library: ${getCelebrationFolderName(row)}`}
                         pathSegments={['celebrations', getCelebrationFolderName(row)]}
                         itemName="main-image"
                         value={row.imageUrl ?? null}

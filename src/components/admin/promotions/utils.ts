@@ -13,9 +13,9 @@ export function normCode(raw: string) {
 }
 
 export function fmtDate(d: string | null) {
-  if (!d) return '—';
+  if (!d) return '-';
   const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return '—';
+  if (Number.isNaN(dt.getTime())) return '-';
   return dt.toLocaleDateString();
 }
 
@@ -50,7 +50,7 @@ export function discountLabel(p: PromotionRow) {
   if (p.discountType === 'PERCENT') return `${p.percentOff ?? 0}% OFF`;
   if (p.discountType === 'AMOUNT') return `£${((p.amountOffPence ?? 0) / 100).toFixed(2)} OFF`;
   if (p.discountType === 'PRODUCT_100') return `100% OFF`;
-  return '—';
+  return '-';
 }
 
 /** ✅ expects a PromotionRow */
@@ -58,7 +58,7 @@ export function targetLabel(p: PromotionRow) {
   if (p.targetType === 'SITE_WIDE') return 'All products';
   if (p.targetType === 'CATEGORIES') return 'Categories';
   if (p.targetType === 'PRODUCTS') return 'Products';
-  return '—';
+  return '-';
 }
 
 export function statusPillClass(s: PromotionStatus, styles: Record<string, string>) {

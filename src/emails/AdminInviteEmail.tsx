@@ -49,7 +49,7 @@ export default function AdminInviteEmail({
     <Html>
       <Head />
       <Preview>
-        You've been invited to the Prince Foods admin panel — set your password to get started
+        You've been invited to the Prince Foods admin panel. Set your password to get started
       </Preview>
       <Body style={s.body}>
         <Container style={s.container}>

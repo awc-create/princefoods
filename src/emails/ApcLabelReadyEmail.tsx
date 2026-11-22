@@ -35,7 +35,7 @@ export default function ApcLabelReadyEmail({
   return (
     <Html>
       <Head />
-      <Preview>APC label ready — {displayId ?? orderId}</Preview>
+      <Preview>APC label ready: {displayId ?? orderId}</Preview>
 
       <Body style={styles.body}>
         <Container style={styles.container}>

@@ -183,7 +183,7 @@ export interface ReviewsSettings {
 }
 
 /* =========================================================
-   Legacy Showcase (Optional — can be phased out)
+   Legacy Showcase (Optional, can be phased out)
 ========================================================= */
 
 export type ShowcaseKind =

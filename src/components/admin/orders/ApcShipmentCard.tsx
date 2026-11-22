@@ -106,7 +106,7 @@ export default function ApcShipmentCard({ orderId }: { orderId: string }) {
       ) : (
         <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
           <div style={{ fontSize: 13 }}>
-            <strong>Waybill:</strong> {waybill ?? '—'}
+            <strong>Waybill:</strong> {waybill ?? '-'}
           </div>
 
           <div style={{ fontSize: 13 }}>
@@ -121,7 +121,7 @@ export default function ApcShipmentCard({ orderId }: { orderId: string }) {
                 Open tracking →
               </a>
             ) : (
-              '—'
+              '-'
             )}
           </div>
 
@@ -179,7 +179,7 @@ export default function ApcShipmentCard({ orderId }: { orderId: string }) {
 
           {!data.hasLabel && (data.status === 'BOOKED' || data.status === 'PENDING') ? (
             <div style={{ fontSize: 12, color: '#888' }}>
-              Label can take a few minutes — cron will keep checking automatically.
+              Label can take a few minutes. Checks continue automatically.
             </div>
           ) : null}
         </div>

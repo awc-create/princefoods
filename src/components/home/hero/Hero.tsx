@@ -14,7 +14,7 @@ interface Cta {
 
 export default function Hero({
   title = 'South Asian Groceries, Delivered.',
-  subtitle = 'Since 2007—authentic Indian & Sri Lankan favourites at everyday low prices. Premium spices, snacks, frozen specialties and more with fast UK & Ireland delivery.',
+  subtitle = 'Since 2007, authentic Indian & Sri Lankan favourites at everyday low prices. Premium spices, snacks, frozen specialties and more with fast UK & Ireland delivery.',
   primaryCta = { label: 'Shop Best Sellers', href: '/shop' },
   secondaryCta = { label: 'Browse Shop', href: '/shop' },
   floatingTag,

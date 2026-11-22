@@ -82,11 +82,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ displayId: str
       return NextResponse.json({
         ok: true,
         alreadyOpen: true,
-        message: "You've already reported a problem with this order — we're on it."
+        message: "You've already reported a problem with this order and we're on it."
       });
     }
 
-    const summary = `${ISSUE_LABEL[issue]}${note ? ` — ${note}` : ''}`;
+    const summary = `${ISSUE_LABEL[issue]}${note ? `: ${note}` : ''}`;
 
     await prisma.returnCase.upsert({
       where: { orderId: order.id },
@@ -113,7 +113,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ displayId: str
 
     return NextResponse.json({
       ok: true,
-      message: "Thanks — we've logged this and will be in touch shortly."
+      message: "Thanks, we've logged this and will be in touch shortly."
     });
   } catch (e) {
     console.error('[report-problem]', e);

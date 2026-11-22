@@ -362,7 +362,7 @@ export default function CartClient() {
                 offers.applied.map((a) => (
                   <div key={`${a.offerId}:${a.kind}`} className={styles.offerChip}>
                     🎁 {a.name}
-                    {a.discountPence > 0 && <span> — saves {penceToGBP(a.discountPence)}</span>}
+                    {a.discountPence > 0 && <span>, saves {penceToGBP(a.discountPence)}</span>}
                     {a.kind && <span className={styles.kindLabel}>{friendlyKind(a.kind)}</span>}
                   </div>
                 ))}

@@ -118,7 +118,7 @@ export default function CreateProductPage() {
         setSubmitErr(err?.error ?? `Failed to create product (${res.status}).`);
       }
     } catch {
-      setSubmitErr('Network error — could not create product.');
+      setSubmitErr('Network error, could not create product.');
     } finally {
       setSubmitting(false);
     }

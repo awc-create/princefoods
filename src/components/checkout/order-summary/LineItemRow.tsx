@@ -115,7 +115,7 @@ export default function LineItemRow({
           {/* Free item count */}
           {freeQty > 0 && (
             <div className={styles.freeTag}>
-              🎁 {freeQty} free — you pay for {paidQty}
+              🎁 {freeQty} free, you pay for {paidQty}
             </div>
           )}
 

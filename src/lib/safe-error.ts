@@ -26,7 +26,7 @@ const KNOWN: { test: (s: string) => boolean; code: string; message: string }[] =
     test: (s) => s.includes('53100') || s.includes('No space left on device'),
     code: 'DB_DISK_FULL',
     message:
-      'The database has run out of disk space, so nothing can be saved right now. This needs a system administrator — please report it before making further changes.'
+      'The database has run out of disk space, so nothing can be saved right now. This needs a system administrator, please report it before making further changes.'
   },
   {
     test: (s) => s.includes('53300') || s.includes('too many clients'),
@@ -41,7 +41,7 @@ const KNOWN: { test: (s: string) => boolean; code: string; message: string }[] =
   {
     test: (s) => s.includes('P1001') || s.includes('P1002') || s.includes("Can't reach database"),
     code: 'DB_UNREACHABLE',
-    message: 'Cannot reach the database. Check your connection and try again — if it persists, report it.'
+    message: 'Cannot reach the database. Check your connection and try again, if it persists, report it.'
   },
   {
     test: (s) => s.includes('P2024') || s.includes('Timed out fetching a new connection'),
@@ -56,7 +56,7 @@ const KNOWN: { test: (s: string) => boolean; code: string; message: string }[] =
   {
     test: (s) => s.includes('P2025') || s.includes('Record to update not found'),
     code: 'NOT_FOUND',
-    message: 'That item no longer exists — it may have been deleted by someone else.'
+    message: 'That item no longer exists. It may have been deleted by someone else.'
   },
   {
     test: (s) => s.includes('P2003') || s.includes('Foreign key constraint'),
@@ -78,7 +78,7 @@ const KNOWN: { test: (s: string) => boolean; code: string; message: string }[] =
 export function safeError(
   err: unknown,
   context: string,
-  fallback = 'Something went wrong. Please try again — if it keeps happening, report it.'
+  fallback = 'Something went wrong. Please try again, if it keeps happening, report it.'
 ): SafeError {
   // Always keep the real thing in the server logs.
   console.error(`[${context}]`, err);

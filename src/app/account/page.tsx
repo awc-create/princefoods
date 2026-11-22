@@ -8,11 +8,16 @@ import styles from './TabsAccount.module.scss';
 
 export const dynamic = 'force-dynamic';
 
-type Tab = 'overview' | 'profile' | 'orders' | 'addresses' | 'security';
+type Tab = 'overview' | 'profile' | 'orders' | 'messages' | 'addresses' | 'security';
 
 function isTab(v: unknown): v is Tab {
   return (
-    v === 'overview' || v === 'profile' || v === 'orders' || v === 'addresses' || v === 'security'
+    v === 'overview' ||
+    v === 'profile' ||
+    v === 'orders' ||
+    v === 'messages' ||
+    v === 'addresses' ||
+    v === 'security'
   );
 }
 

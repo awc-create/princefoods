@@ -139,12 +139,12 @@ export const ALL_UK_POSTCODE_AREAS = [
 export type UkArea = (typeof ALL_UK_POSTCODE_AREAS)[number];
 
 export const PRESET_LABELS: Record<PresetKey, string> = {
-  GB_ALL: 'Great Britain (GB) — All UK postcodes',
+  GB_ALL: 'Great Britain (GB), All UK postcodes',
   GB_ENGLAND: 'England (GB)',
   GB_WALES: 'Wales (GB)',
   GB_SCOTLAND: 'Scotland (GB)',
   GB_NI: 'Northern Ireland (GB)',
-  IE_ROI: 'Ireland (IE) — Republic of Ireland'
+  IE_ROI: 'Ireland (IE), Republic of Ireland'
 };
 
 /**

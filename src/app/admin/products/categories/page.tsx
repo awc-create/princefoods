@@ -243,7 +243,7 @@ export default function Page() {
                         <label>Category Media</label>
                         <MediaField
                           label="Category Image"
-                          modalTitle={`Media Library — ${c.name}`}
+                          modalTitle={`Media Library: ${c.name}`}
                           pathSegments={['categories', categoryFolder]}
                           itemName="thumbnail"
                           value={mediaValue}

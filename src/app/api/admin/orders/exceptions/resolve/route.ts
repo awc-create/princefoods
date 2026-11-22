@@ -90,7 +90,7 @@ export async function POST(req: Request) {
 
     // 1) Create an order activity note (audit trail)
     const label = actionLabel(action);
-    const text = note ? `${label} — ${note}` : label;
+    const text = note ? `${label}: ${note}` : label;
 
     await prisma.orderActivity.create({
       data: {

@@ -67,7 +67,7 @@ function addressLines(
     phoneE164?: string | null;
   } | null
 ) {
-  if (!a) return ['—'];
+  if (!a) return ['-'];
   return [
     [a.firstName ?? '', a.lastName ?? ''].filter(Boolean).join(' ').trim(),
     a.line1 ?? '',
@@ -403,7 +403,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   }
 
   /* ======================================================================
-   FOOTER + TOTALS (same baseline) — CONTROLS
+   FOOTER + TOTALS (same baseline), CONTROLS
    Increase FOOTER_TOP_OFFSET to push BOTH columns DOWN together.
    Decrease to move them UP. Units are PDF points.
 ====================================================================== */

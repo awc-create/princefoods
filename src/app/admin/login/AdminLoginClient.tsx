@@ -256,7 +256,7 @@ export default function AdminLoginClient() {
         {showForgot && (
           <form onSubmit={sendForgotRequest} style={{ marginTop: 16, display: 'grid', gap: 10 }}>
             <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>
-              Enter your email — the head admin will be notified to reset your password.
+              Enter your email, the head admin will be notified to reset your password.
             </p>
             <input
               type="email"

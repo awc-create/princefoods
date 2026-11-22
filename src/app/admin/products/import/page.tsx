@@ -46,7 +46,7 @@ export default function ImportProductsPage() {
         setFailMsg(data.message ?? `Import failed (${res.status}).`);
       }
     } catch {
-      setFailMsg('Network error — import did not run.');
+      setFailMsg('Network error, import did not run.');
     } finally {
       setBusy(null);
     }
@@ -86,7 +86,7 @@ export default function ImportProductsPage() {
           only the last segment (“Savouries B1G1F”).
         </p>
         <p>
-          Use <strong>Validate only</strong> first — it checks every row and reports problems
+          Use <strong>Validate only</strong> first, it checks every row and reports problems
           without changing any data.
         </p>
 

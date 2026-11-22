@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
       data: ids.map((orderId) => ({
         orderId,
         type: 'NOTE' as const,
-        note: `Automatically cancelled — no payment received within ${safeHours} hours of checkout.`
+        note: `Automatically cancelled: no payment received within ${safeHours} hours of checkout.`
       }))
     })
     .catch((e) => console.error('[expire-unpaid-orders] activity log failed', e));

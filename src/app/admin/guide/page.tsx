@@ -23,12 +23,12 @@ const sections = [
     path: '/admin/products',
     summary: 'Manage everything in your catalogue.',
     details: [
-      'All Products — view, search, filter and edit existing products',
-      'Add Product — create a new product with images, pricing, variants and stock',
-      'Categories — organise products into parent/child categories',
-      'Analytics — see which products are selling, revenue per product',
+      'All Products, view, search, filter and edit existing products',
+      'Add Product, create a new product with images, pricing, variants and stock',
+      'Categories, organise products into parent/child categories',
+      'Analytics, see which products are selling, revenue per product',
     ],
-    tip: 'Always assign a product to a category before publishing — uncategorised products won\'t appear in the shop\'s category filters.',
+    tip: 'Always assign a product to a category before publishing, uncategorised products won\'t appear in the shop\'s category filters.',
   },
   {
     icon: '📦',
@@ -39,9 +39,9 @@ const sections = [
       'View all orders with status (Pending, Fulfilled, Shipped, Cancelled)',
       'Open an order to see items, customer details, payment and activity log',
       'Fulfil an order once payment is confirmed',
-      'Ship an order — generates an APC label and sends tracking to the customer',
-      'Cancel an order — within the reversal window set in Settings',
-      'Delivery Exceptions — flagged orders where APC reported an issue',
+      'Ship an order, generates an APC label and sends tracking to the customer',
+      'Cancel an order, within the reversal window set in Settings',
+      'Delivery Exceptions, flagged orders where APC reported an issue',
     ],
     tip: 'Use the activity log inside each order to leave internal notes visible to other staff. Customers do not see these.',
   },
@@ -66,7 +66,7 @@ const sections = [
     details: [
       'Create shipping zones by country or region (e.g. UK Mainland, Highlands)',
       'Add flat-rate or tiered shipping rates per zone',
-      'APC Warehouse settings — update your pickup address used when booking collections',
+      'APC Warehouse settings, update your pickup address used when booking collections',
     ],
     tip: 'Rates only apply to new orders after they\'re saved. Existing orders keep the rate they were placed with.',
   },
@@ -91,7 +91,7 @@ const sections = [
     details: [
       'Set a promo code, discount amount or percentage, and expiry date',
       'Restrict to specific products, categories or customers',
-      'View usage — how many times a code has been redeemed',
+      'View usage, how many times a code has been redeemed',
       'Send a promotion by email blast to eligible customers',
     ],
     tip: 'Use Offers for buy-one-get-one or bundle deals. Use Promotions for straightforward discount codes.',
@@ -106,7 +106,7 @@ const sections = [
       'Target specific products or categories',
       'View offer usage and revenue impact',
     ],
-    tip: 'Offers trigger automatically — no code needed. Use Promotions if you want the customer to enter a code manually.',
+    tip: 'Offers trigger automatically, no code needed. Use Promotions if you want the customer to enter a code manually.',
   },
   {
     icon: '🔔',
@@ -127,13 +127,13 @@ const sections = [
     path: '/admin/site/home',
     summary: 'Edit the content of your public-facing pages.',
     details: [
-      'Home — edit hero banners, featured products, promotional sections',
-      'About — update the about page text and images',
-      'FAQ — add, edit or remove FAQ entries',
-      'Contact — update contact details shown on the contact page',
-      'Media Library — upload and manage images used across the site',
+      'Home, edit hero banners, featured products, promotional sections',
+      'About, update the about page text and images',
+      'FAQ, add, edit or remove FAQ entries',
+      'Contact, update contact details shown on the contact page',
+      'Media Library: upload and manage images used across the site',
     ],
-    tip: 'Changes to site content go live immediately — there\'s no draft/publish step. Make edits during low-traffic periods if possible.',
+    tip: 'Changes to site content go live immediately, there\'s no draft/publish step. Make edits during low-traffic periods if possible.',
   },
   {
     icon: '⚙️',
@@ -141,11 +141,11 @@ const sections = [
     path: '/admin/settings',
     summary: 'Account, security and system configuration.',
     details: [
-      'Account Info — view your name, email and role',
-      'Change Password — update your admin password',
-      'Staff Permissions (HEAD only) — add or remove staff accounts, send password reset links',
-      'Order Settings (HEAD only) — set the cancellation reversal window',
-      'Shipping (APC) (HEAD only) — update the warehouse pickup address',
+      'Account Info, view your name, email and role',
+      'Change Password, update your admin password',
+      'Staff Permissions (HEAD only), add or remove staff accounts, send password reset links',
+      'Order Settings (HEAD only), set the cancellation reversal window',
+      'Shipping (APC) (HEAD only), update the warehouse pickup address',
     ],
     tip: 'Staff with VIEWER role can see the settings page but only their own account info and password. They cannot manage other staff.',
   },
@@ -157,7 +157,7 @@ export default function AdminGuidePage() {
       <div className={styles.header}>
         <h1 className={styles.title}>Admin Guide</h1>
         <p className={styles.subtitle}>
-          A quick reference for every section of the admin panel — what it does and where to go for what.
+          A quick reference for every section of the admin panel, what it does and where to go for what.
         </p>
       </div>
 

@@ -177,7 +177,7 @@ function AccountInfo() {
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         {emailChanged && (
           <span style={{ fontSize: 12, color: '#d97706', marginTop: 4, display: 'block' }}>
-            ⚠️ Changing your email will sign you out — you'll log back in with the new address.
+            ⚠️ Changing your email will sign you out. You'll log back in with the new address.
           </span>
         )}
       </label>
@@ -666,7 +666,7 @@ function StaffPermissions() {
       setMessage(
         data.emailSent
           ? '✅ Staff user created. Welcome email sent.'
-          : '✅ Staff user created (email disabled — share credentials manually).'
+          : '✅ Staff user created (email disabled, share credentials manually).'
       );
     } else {
       setMessage(`❌ ${data.message}`);
@@ -814,7 +814,7 @@ function StaffPermissions() {
           />
           <input
             type="password"
-            placeholder="Password (optional — user will set via email)"
+            placeholder="Password (optional, user will set via email)"
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />

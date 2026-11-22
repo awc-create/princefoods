@@ -1,11 +1,32 @@
 'use client';
 
-import type { FAQSettingsDTO } from '@/types/faqSettings';
+/**
+ * Public FAQ page.
+ *
+ * Entries are grouped under admin-set section headings, with filter chips to
+ * narrow to one section. Previously everything was one flat list split into two
+ * columns by index parity, so the admin's ordering became a left/right zigzag
+ * and there was no way to say "these three are about delivery".
+ *
+ * Open state is keyed by the entry's id rather than its position. The old
+ * `faq-L-3` style keys meant a shared link broke as soon as anyone reordered
+ * or added an FAQ, because the link pointed at a slot, not an answer.
+ */
+
+import type { FAQItem, FAQSettingsDTO } from '@/types/faqSettings';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './Faq.module.scss';
 
-type Col = 'L' | 'R';
-type OpenKey = null | `${Col}-${number}`;
+/* A blank category must fall through to this bucket, so the three places that
+   resolve one use `||` rather than `??`: `??` would keep '' as a real section
+   name and render a heading with no text. */
+/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
+const UNGROUPED = '__ungrouped__';
+
+interface SignedInAs {
+  email: string;
+  name: string;
+}
 
 function highlight(text: string, q: string) {
   if (!q) return text;
@@ -20,111 +41,84 @@ function highlight(text: string, q: string) {
   );
 }
 
-interface SignedInAs {
-  email: string;
-  name: string;
-}
-
 export default function FaqClient({
   initial,
-  signedInAs = null
+  signedInAs = null,
+  initialQuery = ''
 }: {
   initial: FAQSettingsDTO;
   signedInAs?: SignedInAs | null;
+  /** Pre-fills the search box, so links like /faq?q=delivery land usefully. */
+  initialQuery?: string;
 }) {
-  const [heading] = useState(initial.heading);
-  const [subheading] = useState(initial.subheading ?? '');
-  const [items] = useState(initial.items);
+  const heading = initial.heading;
+  const subheading = initial.subheading ?? '';
+  const items = initial.items;
 
-  // Split in two columns (stable by index)
-  const left = useMemo(() => items.filter((_, i) => i % 2 === 0), [items]);
-  const right = useMemo(() => items.filter((_, i) => i % 2 === 1), [items]);
-
-  const refsL = useRef<Array<HTMLElement | null>>([]);
-  const refsR = useRef<Array<HTMLElement | null>>([]);
-  const panelRefsL = useRef<Array<HTMLDivElement | null>>([]);
-  const panelRefsR = useRef<Array<HTMLDivElement | null>>([]);
-
-  const [open, setOpen] = useState<OpenKey>('L-0');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
+  const [section, setSection] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [ask, setAsk] = useState<{
     state: 'idle' | 'sending' | 'sent' | 'error';
     message: string;
   }>({ state: 'idle', message: '' });
-  const isOpen = (col: Col, i: number) => open === `${col}-${i}`;
 
-  // Deep-link open on load & when hash changes
-  useEffect(() => {
-    const tryOpenFromHash = () => {
-      const h = window.location.hash.replace('#', '');
-      if (!h) return;
-      if (/^(faq-[LR]-\d+)$/.test(h)) {
-        const [, col, idx] = h.split('-'); // faq, L|R, N
-        setOpen(`${col as Col}-${Number(idx)}`);
-        setTimeout(() => {
-          document.getElementById(h)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 0);
-      }
-    };
-    tryOpenFromHash();
-    window.addEventListener('hashchange', tryOpenFromHash);
-    return () => window.removeEventListener('hashchange', tryOpenFromHash);
-  }, []);
+  const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  function toggle(col: Col, i: number) {
-    const key: OpenKey = `${col}-${i}`;
-    const prev = open;
-    setOpen(prev === key ? null : key);
+  /** Section names in the order the admin's positions imply. */
+  const sections = useMemo(() => {
+    const seen: string[] = [];
+    for (const it of items) {
+      const c = it.category?.trim() || UNGROUPED;
+      if (!seen.includes(c)) seen.push(c);
+    }
+    // Ungrouped entries read as a catch-all, so they belong last.
+    return seen.sort((a, b) => (a === UNGROUPED ? 1 : b === UNGROUPED ? -1 : 0));
+  }, [items]);
 
-    // Animate height via measurement
-    const panels = col === 'L' ? panelRefsL.current : panelRefsR.current;
-    const el = panels[i];
-    if (!el) return;
-
-    const start = el.style.maxHeight || '0px';
-    const end = prev === key ? '0px' : `${el.scrollHeight}px`;
-    el.style.maxHeight = start;
-    requestAnimationFrame(() => {
-      el.style.maxHeight = end;
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((it) => {
+      if (section && (it.category?.trim() || UNGROUPED) !== section) return false;
+      if (!q) return true;
+      return `${it.question} ${it.answer}`.toLowerCase().includes(q);
     });
+  }, [items, query, section]);
 
-    // Small screens: bring into view
-    if (typeof window !== 'undefined' && window.innerWidth < 900) {
-      (col === 'L' ? refsL : refsR).current[i]?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+  /** Visible entries, bucketed by section and keeping admin order. */
+  const grouped = useMemo(() => {
+    const map = new Map<string, FAQItem[]>();
+    for (const it of matches) {
+      const c = it.category?.trim() || UNGROUPED;
+      if (!map.has(c)) map.set(c, []);
+      map.get(c)!.push(it);
     }
+    return sections
+      .filter((s) => map.has(s))
+      .map((s) => ({ section: s, entries: map.get(s)! }));
+  }, [matches, sections]);
+  /* eslint-enable @typescript-eslint/prefer-nullish-coalescing */
 
-    // Update hash for shareable deep-link
-    history.replaceState(null, '', `#faq-${key}`);
+  // Open the entry named in the URL hash, on load and on later hash changes.
+  useEffect(() => {
+    const fromHash = () => {
+      const h = window.location.hash.replace('#', '');
+      if (!h.startsWith('faq-')) return;
+      const id = h.slice(4);
+      if (!items.some((i) => i.id === id)) return;
+      setOpenId(id);
+      setTimeout(() => document.getElementById(h)?.scrollIntoView({ block: 'center' }), 0);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [items]);
+
+  function toggle(id: string) {
+    const next = openId === id ? null : id;
+    setOpenId(next);
+    if (next) history.replaceState(null, '', `#faq-${next}`);
   }
-
-  // Keyboard nav: ↑/↓ move between items, Enter/Space toggles
-  function onKey(col: Col, i: number, e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggle(col, i);
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const arr = col === 'L' ? left : right;
-      const next = e.key === 'ArrowDown' ? Math.min(i + 1, arr.length - 1) : Math.max(i - 1, 0);
-      const btn = document.getElementById(`faq-${col}-${next}`) as HTMLButtonElement | null;
-      btn?.focus();
-    }
-  }
-
-  // Filter by query (both cols separately so layout balance stays)
-  const fl = useMemo(
-    () =>
-      left.filter((x) => `${x.question} ${x.answer}`.toLowerCase().includes(query.toLowerCase())),
-    [left, query]
-  );
-  const fr = useMemo(
-    () =>
-      right.filter((x) => `${x.question} ${x.answer}`.toLowerCase().includes(query.toLowerCase())),
-    [right, query]
-  );
 
   async function submitQuestion(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -155,7 +149,7 @@ export default function FaqClient({
           res.status === 429
             ? 'You’ve sent a few questions already. Please try again in a little while.'
             : res.status === 400
-              ? 'That email address doesn’t look right — please check it, or leave it blank.'
+              ? 'That email address doesn’t look right. Please check it, or leave it blank.'
               : 'Sorry, we couldn’t send that just now. Please try again later.';
         setAsk({ state: 'error', message: msg });
         return;
@@ -167,8 +161,8 @@ export default function FaqClient({
         state: 'sent',
         // Only promise a reply when there's somewhere to send one.
         message: json.willReply
-          ? 'Thanks — we’ve got your question and we’ll reply by email.'
-          : 'Thanks — we’ve received your question. Add an email next time if you’d like a reply.'
+          ? 'Thanks, we’ve got your question and we’ll reply by email.'
+          : 'Thanks, we’ve received your question. Add an email next time if you’d like a reply.'
       });
     } catch {
       setAsk({
@@ -177,6 +171,9 @@ export default function FaqClient({
       });
     }
   }
+
+  // Only worth offering filters when there is more than one real section.
+  const showFilters = sections.filter((s) => s !== UNGROUPED).length > 1;
 
   return (
     <div className={styles.page}>
@@ -195,6 +192,30 @@ export default function FaqClient({
               aria-label="Search FAQs"
             />
           </div>
+
+          {showFilters && (
+            <div className={styles.chips} role="group" aria-label="Filter by section">
+              <button
+                type="button"
+                className={`${styles.chip} ${section === null ? styles.chipOn : ''}`}
+                aria-pressed={section === null}
+                onClick={() => setSection(null)}
+              >
+                All
+              </button>
+              {sections.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`${styles.chip} ${section === s ? styles.chipOn : ''}`}
+                  aria-pressed={section === s}
+                  onClick={() => setSection(section === s ? null : s)}
+                >
+                  {s === UNGROUPED ? 'Other' : s}
+                </button>
+              ))}
+            </div>
+          )}
         </header>
 
         {items.length === 0 ? (
@@ -205,154 +226,112 @@ export default function FaqClient({
               like to know, ask below and we&rsquo;ll get back to you.
             </p>
           </div>
-        ) : fl.length + fr.length === 0 ? (
+        ) : grouped.length === 0 ? (
           <div className={styles.empty}>
-            <p className={styles.emptyTitle}>No questions match &ldquo;{query}&rdquo;</p>
+            <p className={styles.emptyTitle}>
+              {query ? <>No questions match &ldquo;{query}&rdquo;</> : 'Nothing in this section'}
+            </p>
             <p className={styles.emptyText}>
               Try a different word, or ask us directly using the box below.
             </p>
-            <button type="button" className={styles.emptyBtn} onClick={() => setQuery('')}>
-              Clear search
+            <button
+              type="button"
+              className={styles.emptyBtn}
+              onClick={() => {
+                setQuery('');
+                setSection(null);
+              }}
+            >
+              Clear filters
             </button>
           </div>
-        ) : null}
+        ) : (
+          grouped.map(({ section: name, entries }) => (
+            <section key={name} className={styles.group}>
+              {/* A lone ungrouped bucket needs no heading — it IS the page. */}
+              {(name !== UNGROUPED || grouped.length > 1) && (
+                <h2 className={styles.groupTitle}>{name === UNGROUPED ? 'Other' : name}</h2>
+              )}
 
-        <div className={styles.cols}>
-          {/* Left column */}
-          <div className={styles.col} role="list">
-            {fl.map((f) => {
-              const gi = left.indexOf(f);
-              const expanded = isOpen('L', gi);
-              const id = `faq-L-${gi}`;
-              return (
-                <section
-                  key={id}
-                  ref={(el) => {
-                    refsL.current[gi] = el;
-                  }}
-                  className={`${styles.item} ${expanded ? styles.expanded : ''}`}
-                  role="listitem"
-                >
-                  <h2 className={styles.h2}>
-                    <button
-                      id={id}
-                      className={styles.trigger}
-                      aria-expanded={expanded}
-                      aria-controls={`${id}-panel`}
-                      onClick={() => toggle('L', gi)}
-                      onKeyDown={(e) => onKey('L', gi, e)}
+              <div className={styles.cols}>
+                {entries.map((f) => {
+                  const expanded = openId === f.id;
+                  const domId = `faq-${f.id}`;
+                  return (
+                    <article
+                      key={f.id}
+                      id={domId}
+                      className={`${styles.item} ${expanded ? styles.expanded : ''}`}
                     >
-                      <span className={styles.q}>{highlight(f.question, query)}</span>
-                      <span className={styles.chev} aria-hidden />
-                    </button>
-                  </h2>
-
-                  <div
-                    id={`${id}-panel`}
-                    className={`${styles.panel} ${expanded ? styles.opening : ''}`}
-                    role="region"
-                    aria-labelledby={id}
-                    ref={(el) => {
-                      panelRefsL.current[gi] = el;
-                    }}
-                    style={{ maxHeight: expanded ? undefined : '0px' }}
-                  >
-                    <div className={styles.panelInner}>
-                      <p className={styles.answer}>{highlight(f.answer, query)}</p>
-
-                      <div className={styles.rowRight}>
+                      <h3 className={styles.h2}>
                         <button
-                          className={styles.linkBtn}
-                          type="button"
-                          onClick={() => {
-                            const hash = `#faq-L-${gi}`;
-                            history.replaceState(null, '', hash);
-                            navigator.clipboard?.writeText(
-                              `${location.origin}${location.pathname}${hash}`
-                            );
-                          }}
-                          aria-label="Copy link to this answer"
-                          title="Copy link"
+                          className={styles.trigger}
+                          aria-expanded={expanded}
+                          aria-controls={`${domId}-panel`}
+                          onClick={() => toggle(f.id)}
                         >
-                          Link
+                          <span className={styles.q}>{highlight(f.question, query)}</span>
+                          <span className={styles.chev} aria-hidden />
                         </button>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+                      </h3>
 
-          {/* Right column */}
-          <div className={styles.col} role="list">
-            {fr.map((f) => {
-              const gi = right.indexOf(f);
-              const expanded = isOpen('R', gi);
-              const id = `faq-R-${gi}`;
-              return (
-                <section
-                  key={id}
-                  ref={(el) => {
-                    refsR.current[gi] = el;
-                  }}
-                  className={`${styles.item} ${expanded ? styles.expanded : ''}`}
-                  role="listitem"
-                >
-                  <h2 className={styles.h2}>
-                    <button
-                      id={id}
-                      className={styles.trigger}
-                      aria-expanded={expanded}
-                      aria-controls={`${id}-panel`}
-                      onClick={() => toggle('R', gi)}
-                      onKeyDown={(e) => onKey('R', gi, e)}
-                    >
-                      <span className={styles.q}>{highlight(f.question, query)}</span>
-                      <span className={styles.chev} aria-hidden />
-                    </button>
-                  </h2>
+                      <div
+                        id={`${domId}-panel`}
+                        className={`${styles.panel} ${expanded ? styles.opening : ''}`}
+                        role="region"
+                        ref={(el) => {
+                          panelRefs.current[f.id] = el;
+                        }}
+                        style={{ maxHeight: expanded ? undefined : '0px' }}
+                      >
+                        <div className={styles.panelInner}>
+                          <p className={styles.answer}>{highlight(f.answer, query)}</p>
 
-                  <div
-                    id={`${id}-panel`}
-                    className={`${styles.panel} ${expanded ? styles.opening : ''}`}
-                    role="region"
-                    aria-labelledby={id}
-                    ref={(el) => {
-                      panelRefsR.current[gi] = el;
-                    }}
-                    style={{ maxHeight: expanded ? undefined : '0px' }}
-                  >
-                    <div className={styles.panelInner}>
-                      <p className={styles.answer}>{highlight(f.answer, query)}</p>
-                      <div className={styles.rowRight}>
-                        <button
-                          className={styles.linkBtn}
-                          type="button"
-                          onClick={() => {
-                            const hash = `#faq-R-${gi}`;
-                            history.replaceState(null, '', hash);
-                            navigator.clipboard?.writeText(
-                              `${location.origin}${location.pathname}${hash}`
-                            );
-                          }}
-                          aria-label="Copy link to this answer"
-                          title="Copy link"
-                        >
-                          Link
-                        </button>
+                          <div className={styles.rowRight}>
+                            <button
+                              className={styles.linkBtn}
+                              type="button"
+                              onClick={() => {
+                                const hash = `#${domId}`;
+                                history.replaceState(null, '', hash);
+                                navigator.clipboard?.writeText(
+                                  `${location.origin}${location.pathname}${hash}`
+                                );
+                              }}
+                              aria-label="Copy link to this answer"
+                              title="Copy link"
+                            >
+                              Link
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))
+        )}
 
         {/* Ask-a-question box */}
         <form className={styles.ask} onSubmit={submitQuestion}>
           <h3 className={styles.askTitle}>Didn’t find what you need?</h3>
+
+          {/* Guidance belongs above the fields. It used to sit at the bottom,
+              where "leave an email and we'll answer you directly" arrived
+              after the person had already decided whether to fill that box. */}
+          <p className={styles.askLead}>
+            {signedInAs ? (
+              <>
+                Ask us anything. We’ll reply to <strong>{signedInAs.email}</strong> and the
+                answer will appear in your account under Messages.
+              </>
+            ) : (
+              <>Ask us anything. Add your email if you’d like a reply.</>
+            )}
+          </p>
+
           <div className={styles.askRow}>
             <input
               name="q"
@@ -366,12 +345,7 @@ export default function FaqClient({
             </button>
           </div>
 
-          {signedInAs ? (
-            <p className={styles.askHelp}>
-              We’ll reply to <strong>{signedInAs.email}</strong>, and you’ll find the answer in
-              your account under Messages.
-            </p>
-          ) : (
+          {!signedInAs && (
             <div className={styles.askContact}>
               <input
                 name="name"
@@ -385,7 +359,7 @@ export default function FaqClient({
                 name="email"
                 type="email"
                 className={styles.askInput}
-                placeholder="Your email (optional — for a reply)"
+                placeholder="Your email (optional, for a reply)"
                 maxLength={254}
                 autoComplete="email"
                 disabled={ask.state === 'sending'}
@@ -404,10 +378,7 @@ export default function FaqClient({
             </p>
           )}
 
-          <p className={styles.askHelp}>
-            Leave an email and we’ll answer you directly. Popular questions may also be added to
-            this page.
-          </p>
+          <p className={styles.askHelp}>Popular questions may also be added to this page.</p>
         </form>
       </div>
     </div>

@@ -22,13 +22,13 @@ export function offerLabel(o: { payload: OfferPayload }) {
     return `Spend ${penceToGBP(p.data.spendPence)} get ${p.data.reward.percent}% off`;
   }
 
-  return '—';
+  return '-';
 }
 
 export function fmtDate(d: string | null) {
-  if (!d) return '—';
+  if (!d) return '-';
   const dt = new Date(d);
-  if (Number.isNaN(dt.getTime())) return '—';
+  if (Number.isNaN(dt.getTime())) return '-';
   return dt.toLocaleDateString();
 }
 

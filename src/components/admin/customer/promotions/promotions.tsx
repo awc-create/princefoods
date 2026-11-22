@@ -254,13 +254,13 @@ export default function CustomerPromotions({
                     <td>
                       <span className={styles.code}>{r.code}</span>
                     </td>
-                    <td>{r.promotionName ?? '—'}</td>
+                    <td>{r.promotionName ?? '-'}</td>
                     <td>
                       <Link className={styles.link} href={`/admin/orders/${r.orderId}`}>
                         {r.orderDisplayId ?? r.orderId.slice(0, 8)}
                       </Link>
                     </td>
-                    <td>{r.orderPaymentStatus ?? r.orderStatus ?? '—'}</td>
+                    <td>{r.orderPaymentStatus ?? r.orderStatus ?? '-'}</td>
                   </tr>
                 ))}
             </tbody>
@@ -324,13 +324,13 @@ export default function CustomerPromotions({
                             {a.orderDisplayId ?? a.orderId.slice(0, 8)}
                           </Link>
                         ) : (
-                          '—'
+                          '-'
                         )}
                       </td>
                       <td>
                         -{penceToGBP((a.discountPence ?? 0) + (a.shippingDiscountPence ?? 0))}
                       </td>
-                      <td>{a.errorCode ?? (a.outcome === 'REJECTED' ? 'Invalid/blocked' : '—')}</td>
+                      <td>{a.errorCode ?? (a.outcome === 'REJECTED' ? 'Invalid/blocked' : '-')}</td>
                     </tr>
                   ))}
               </tbody>

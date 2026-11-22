@@ -137,7 +137,7 @@ export default function AdminDashboard() {
     if (apcStatus === 'UP') return 'ServiceAvailability ok';
     const http = apcHealth?.apc?.httpStatus ? `HTTP ${apcHealth.apc.httpStatus}` : '';
     const err = apcHealth?.apc?.error ?? '';
-    return [http, err].filter(Boolean).join(' — ').slice(0, 140) || 'Error';
+    return [http, err].filter(Boolean).join(' · ').slice(0, 140) || 'Error';
   }, [apcLoading, apcStatus, apcHealth]);
 
   return (
@@ -199,28 +199,28 @@ export default function AdminDashboard() {
         <Link href="/admin/products" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className={styles.statCard}>
             <h2>Products</h2>
-            <p>{loading ? '...' : statsErr ? '—' : (stats?.products ?? 0)}</p>
+            <p>{loading ? '...' : statsErr ? '-' : (stats?.products ?? 0)}</p>
           </div>
         </Link>
 
         <Link href="/admin/customers" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className={styles.statCard}>
             <h2>Customers</h2>
-            <p>{loading ? '...' : statsErr ? '—' : (stats?.customers ?? 0)}</p>
+            <p>{loading ? '...' : statsErr ? '-' : (stats?.customers ?? 0)}</p>
           </div>
         </Link>
 
         <Link href="/admin/orders" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className={styles.statCard}>
             <h2>Orders</h2>
-            <p>{loading ? '...' : statsErr ? '—' : (stats?.orders ?? 0)}</p>
+            <p>{loading ? '...' : statsErr ? '-' : (stats?.orders ?? 0)}</p>
           </div>
         </Link>
 
         <Link href="/admin/orders" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className={styles.statCard}>
             <h2>Revenue</h2>
-            <p>{loading ? '...' : statsErr ? '—' : formatGBP(stats?.revenuePence ?? 0)}</p>
+            <p>{loading ? '...' : statsErr ? '-' : formatGBP(stats?.revenuePence ?? 0)}</p>
           </div>
         </Link>
       </div>

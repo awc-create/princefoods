@@ -419,7 +419,7 @@ export async function sendFaqAnswerEmail(params: {
   const html = `
   <div style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height:1.6; color:#111; max-width:560px">
     <p style="margin:0 0 16px">${greeting}</p>
-    <p style="margin:0 0 20px">Thanks for getting in touch — here's the answer to your question.</p>
+    <p style="margin:0 0 20px">Thanks for getting in touch. Here's the answer to your question.</p>
 
     <div style="padding:14px 16px; background:#f6f7f9; border-radius:10px; margin:0 0 16px">
       <div style="font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#6b7280; margin-bottom:6px">You asked</div>
@@ -449,6 +449,88 @@ export async function sendFaqAnswerEmail(params: {
     // Replies should reach support, not a no-reply void.
     replyTo: DEFAULT_TO,
     tags: [{ name: 'category', value: 'faq-answer' }]
+  });
+
+  if (error) throw error;
+  return { id: data?.id ?? null };
+}
+
+/** Tells the team a contact message arrived, with enough to triage from email. */
+export async function sendContactReceiptToSupport(params: {
+  ref: string;
+  name: string;
+  email: string;
+  phone?: string;
+  subject?: string;
+  message: string;
+}) {
+  const row = (label: string, value: string) =>
+    value
+      ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280;vertical-align:top">${label}</td>
+           <td style="padding:4px 0"><strong>${escapeHtml(value)}</strong></td></tr>`
+      : '';
+
+  const html = `
+  <div style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height:1.6; color:#111; max-width:620px">
+    <p style="margin:0 0 16px">New message from the contact form.</p>
+    <table style="border-collapse:collapse;font-size:14px;margin:0 0 16px">
+      ${row('Reference', params.ref)}
+      ${row('Name', params.name)}
+      ${row('Email', params.email)}
+      ${row('Phone', params.phone ?? '')}
+      ${row('Subject', params.subject ?? '')}
+    </table>
+    <div style="padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;white-space:pre-wrap">${escapeHtml(params.message)}</div>
+    <p style="margin:18px 0 0">
+      <a href="${SITE_BASE}/admin/messages" style="color:#c8102e;font-weight:600">Reply in the admin</a>
+    </p>
+  </div>`;
+
+  const resend = getResendOrThrow();
+  const { data, error } = await resend.emails.send({
+    from: FROM,
+    to: [DEFAULT_TO],
+    // `||` not `??`: an empty subject should fall through to the sender's
+    // name, not be used as a blank subject line.
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+    subject: `Contact #${params.ref}: ${params.subject || params.name}`,
+    html,
+    // Hitting reply in the mail client should reach the customer directly.
+    replyTo: params.email,
+    tags: [{ name: 'category', value: 'contact-received' }]
+  });
+
+  if (error) throw error;
+  return { id: data?.id ?? null };
+}
+
+/** The staff reply to a contact message. */
+export async function sendContactReplyEmail(params: {
+  to: string;
+  name?: string | null;
+  ref: string;
+  reply: string;
+}) {
+  const html = `
+  <div style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height:1.6; color:#111; max-width:560px">
+    <p style="margin:0 0 16px">${params.name ? `Hi ${escapeHtml(params.name)},` : 'Hi,'}</p>
+    <p style="margin:0 0 20px">Thanks for getting in touch about <strong>#${escapeHtml(params.ref)}</strong>.</p>
+
+    <div style="padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;margin:0 0 20px;white-space:pre-wrap">${escapeHtml(params.reply)}</div>
+
+    <p style="margin:0;color:#6b7280;font-size:13px">
+      Just reply to this email if you need anything else, and we'll pick it up.
+    </p>
+  </div>`;
+
+  const resend = getResendOrThrow();
+  const { data, error } = await resend.emails.send({
+    from: FROM,
+    to: [params.to],
+    subject: `Re: your message (#${params.ref})`,
+    html,
+    replyTo: DEFAULT_TO,
+    tags: [{ name: 'category', value: 'contact-reply' }]
   });
 
   if (error) throw error;

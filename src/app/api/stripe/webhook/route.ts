@@ -248,6 +248,18 @@ export async function POST(req: NextRequest) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
 
   if (!secretKey || !webhookSecret) {
+    // Still a 200 on purpose: a non-2xx makes Stripe retry this event for
+    // days, and during first-time setup that is just noise.
+    //
+    // But in production this is silent data loss — Stripe reports the payment
+    // as delivered while the order is never marked paid — so say so loudly in
+    // the logs rather than letting it pass unnoticed.
+    if (process.env.NODE_ENV === 'production') {
+      console.error(
+        '[stripe/webhook] IGNORING a live Stripe event: STRIPE_WEBHOOK_SECRET is not set. ' +
+          'Orders will stay unpaid until this is configured.'
+      );
+    }
     return NextResponse.json(
       { ok: true, skipped: true, reason: 'Stripe webhook not configured yet' },
       { status: 200 }

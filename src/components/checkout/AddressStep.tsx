@@ -173,7 +173,7 @@ export default function AddressStep({
               value={selectedShipId}
               onChange={(e) => onSelectSavedShipping(e.target.value)}
             >
-              <option value="">— Choose —</option>
+              <option value="">Choose…</option>
               {shippingChoices.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.label}
@@ -332,7 +332,7 @@ export default function AddressStep({
                     value={selectedBillId}
                     onChange={(e) => onSelectSavedBilling(e.target.value)}
                   >
-                    <option value="">— Choose —</option>
+                    <option value="">Choose…</option>
                     {billingChoices.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.label}

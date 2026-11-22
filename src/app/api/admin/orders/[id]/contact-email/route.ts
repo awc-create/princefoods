@@ -50,13 +50,13 @@ export async function POST(req: NextRequest, _ctx: unknown) {
     await logActivity(
       orderId,
       'NOTE',
-      `Updated contact email: ${order.contactEmail ?? '—'} → ${nextEmail}`
+      `Updated contact email: ${order.contactEmail ?? '-'} → ${nextEmail}`
     );
 
     await createAdminNotification({
       kind: 'order_email_changed',
       title: `Email changed for order ${order.displayId ?? orderId}`,
-      body: `${order.contactEmail ?? '—'} → ${nextEmail}`,
+      body: `${order.contactEmail ?? '-'} → ${nextEmail}`,
       link: `/admin/orders/${orderId}`
     });
 

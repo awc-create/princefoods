@@ -13,7 +13,7 @@ export async function GET() {
     // FAQs for editor (show all, even inactive; sorted by position then updatedAt)
     const items = await prisma.faq.findMany({
       orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }],
-      select: { id: true, question: true, answer: true, active: true }
+      select: { id: true, question: true, answer: true, active: true, category: true }
     });
 
     // Inbox. Unanswered first — those are the ones someone is waiting on —
@@ -47,7 +47,8 @@ export async function GET() {
           id: x.id,
           question: x.question,
           answer: x.answer,
-          visible: x.active
+          visible: x.active,
+          category: x.category
         })),
         inbox: inbox.map((q) => ({
           id: q.id,

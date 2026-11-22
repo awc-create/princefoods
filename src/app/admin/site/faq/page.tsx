@@ -1,11 +1,9 @@
 'use client';
 
-import FaqInbox from '@/components/admin/faq/FaqInbox';
 import type { FAQInboxItem, FAQItem, FAQSettingsDTO } from '@/types/faqSettings';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import s from '../home/HomeClient.module.scss';
-
-type Tab = 'faqs' | 'inbox';
 
 interface AdminDTO extends FAQSettingsDTO {
   inbox?: FAQInboxItem[];
@@ -19,7 +17,6 @@ const DEFAULTS: AdminDTO = {
 };
 
 export default function AdminFaqPage() {
-  const [tab, setTab] = useState<Tab>('faqs');
   const [data, setData] = useState<AdminDTO>(DEFAULTS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -27,30 +24,6 @@ export default function AdminFaqPage() {
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-
-  /**
-   * Re-fetch everything. The inbox calls this after answering or dismissing a
-   * question so statuses and counts stay true without a page refresh.
-   *
-   * Unsaved FAQ edits would be overwritten by a reload, so when the editor is
-   * dirty only the inbox is refreshed and the items in hand are left alone.
-   */
-  const reload = useCallback(async () => {
-    try {
-      const res = await fetch('/api/admin/site/faq/get', { cache: 'no-store' });
-      const json = (await res.json()) as { ok: boolean; data?: AdminDTO; error?: string };
-      if (!json.ok || !json.data) {
-        setError(json.error ?? 'Failed to load FAQs');
-        return;
-      }
-      const fresh = json.data;
-      setData((prev) => (dirty ? { ...prev, inbox: fresh.inbox } : fresh));
-      if (!dirty) setDirty(false);
-      setError(null);
-    } catch {
-      setError('Failed to load FAQs');
-    }
-  }, [dirty]);
 
   // Initial load
   useEffect(() => {
@@ -92,7 +65,11 @@ export default function AdminFaqPage() {
             id: it.id,
             question: it.question,
             answer: it.answer,
-            active: it.active ?? true,
+            // The save route reads `visible`; this previously sent `active`,
+            // so the key never matched and every entry was stored as visible —
+            // setting an FAQ to "No" silently did nothing.
+            visible: it.active ?? true,
+            category: it.category ?? null,
             position: i
           }))
         })
@@ -145,6 +122,18 @@ export default function AdminFaqPage() {
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
+
+  /** Unanswered questions, shown as a prompt to visit the questions page. */
+  const waitingCount = (data.inbox ?? []).filter((q) => q.status === 'NEW').length;
+
+  /** Section names already in use, offered as suggestions on every row. */
+  const usedCategories = Array.from(
+    new Set(
+      data.items
+        .map((i) => i.category?.trim())
+        .filter((c): c is string => Boolean(c))
+    )
+  ).sort((a, b) => a.localeCompare(b));
 
   const setPatch = (patch: Partial<AdminDTO>) => {
     setData((prev) => ({ ...prev, ...patch }));
@@ -209,23 +198,25 @@ export default function AdminFaqPage() {
           </div>
         </div>
 
-        <div className={s.tabs} role="tablist" aria-label="FAQ sections">
-          {(['faqs', 'inbox'] as Tab[]).map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              className={`${s.tab} ${tab === t ? s.tabActive : ''}`}
-              onClick={() => setTab(t)}
-            >
-              {t}
-            </button>
+        {/* Submitted questions now live on their own page, linked from the
+            notification raised when one arrives. Keeping a copy here as well
+            would mean two inboxes that disagree about what is unanswered. */}
+        {waitingCount > 0 && (
+          <Link href="/admin/faq-questions" className={s.calloutLink}>
+            {waitingCount} customer question{waitingCount === 1 ? '' : 's'} waiting for an answer →
+          </Link>
+        )}
+
+        {/* Shared by every row's Section input. */}
+        <datalist id="faq-categories">
+          {usedCategories.map((c) => (
+            <option key={c} value={c} />
           ))}
-        </div>
+        </datalist>
 
         <div className={s.panel}>
           {/* Settings header */}
-          {tab === 'faqs' && (
+          {(
             <section className={s.section}>
               <div className={s.sectionHeader}>
                 <h2>Page Settings</h2>
@@ -258,7 +249,7 @@ export default function AdminFaqPage() {
           )}
 
           {/* FAQs list */}
-          {tab === 'faqs' && (
+          {(
             <section className={s.section}>
               <div className={s.sectionHeader}>
                 <h2>FAQs ({faqsCount})</h2>
@@ -316,6 +307,25 @@ export default function AdminFaqPage() {
                     <div className={s.rowRight}>
                       <label className={s.field} style={{ alignItems: 'center', margin: 0 }}>
                         <span className={s.label} style={{ marginRight: 8 }}>
+                          Section
+                        </span>
+                        {/* Free text with suggestions rather than a dropdown:
+                            staff can coin a new heading, but the list nudges
+                            them to reuse an existing one so we don't end up
+                            with "Delivery" and "delivery " side by side. */}
+                        <input
+                          className={s.input}
+                          style={{ width: 190 }}
+                          list="faq-categories"
+                          placeholder="No section"
+                          maxLength={60}
+                          value={f.category ?? ''}
+                          onChange={(e) => updateItem(idx, { category: e.target.value })}
+                        />
+                      </label>
+
+                      <label className={s.field} style={{ alignItems: 'center', margin: 0 }}>
+                        <span className={s.label} style={{ marginRight: 8 }}>
                           Visible
                         </span>
                         <select
@@ -339,17 +349,6 @@ export default function AdminFaqPage() {
             </section>
           )}
 
-          {/* Inbox (aggregated “asked” questions) */}
-          {tab === 'inbox' && (
-            <section className={s.section}>
-              <div className={s.sectionHeader}>
-                <h2>Question Inbox</h2>
-              </div>
-              <div className={s.sectionBody}>
-                <FaqInbox items={data.inbox ?? []} onChanged={reload} />
-              </div>
-            </section>
-          )}
         </div>
       </div>
     </div>

@@ -41,7 +41,10 @@ const EVERYDAY_HREFS = new Set([
   '/admin/shipments',
   '/admin/returns',
   '/admin/products',
-  '/admin/customers'
+  '/admin/customers',
+  // A customer is waiting on these, so they belong in the simple nav.
+  '/admin/faq-questions',
+  '/admin/messages'
 ]);
 
 const isLoginPage = (p: string) =>
@@ -142,7 +145,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ...(isStaff ? [{ href: '/admin/shipping', label: 'Delivery Rates' }] : []),
           { href: '/admin/orders/exceptions', label: 'Delivery Exceptions' },
           { href: '/admin/returns', label: 'Returns' },
-          { href: '/admin/customers', label: 'Customers' }
+          { href: '/admin/customers', label: 'Customers' },
+          // Sits with the other things staff respond to, not under Site
+          // Editing — answering a customer is operations, not page editing.
+          { href: '/admin/faq-questions', label: 'Customer Questions' },
+          { href: '/admin/messages', label: 'Contact Messages' }
         ]
       },
       {

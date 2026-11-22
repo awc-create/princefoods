@@ -1,4 +1,5 @@
 import { authOptions } from '@/lib/auth-options';
+import { toJson } from '@/lib/json';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
 import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
@@ -150,13 +151,39 @@ export async function POST(req: Request) {
           where: { id: bestId },
           data: { askedCount: { increment: 1 } }
         });
+        // No notification here on purpose. This branch only runs for anonymous
+        // repeats of a question already in the inbox: nobody is waiting on a
+        // reply, and a bell for every duplicate would train staff to ignore it.
+        // The askedCount still rises, which is what ranks it in the inbox.
         return NextResponse.json({ ok: true, willReply: false });
       }
     }
 
-    await prisma.faqQuestion.create({
+    const created = await prisma.faqQuestion.create({
       data: { question: q, askedCount: 1, askerEmail, askerName, askerUserId }
     });
+
+    // Raise an admin notification. Without this a submitted question sat in a
+    // table nobody had a reason to open — the customer is told we'll reply, so
+    // something has to actually prompt a human.
+    //
+    // Deliberately outside any transaction and swallowed on failure: a
+    // notification that doesn't write must not lose the customer's question or
+    // show them an error.
+    try {
+      await prisma.notification.create({
+        data: {
+          kind: 'faq_question',
+          title: askerEmail ? 'New question: reply needed' : 'New question (anonymous)',
+          // Enough to triage from the bell without opening the page.
+          body: q.length > 140 ? `${q.slice(0, 137)}…` : q,
+          link: '/admin/faq-questions',
+          meta: toJson({ questionId: created.id, askerEmail, askerName })
+        }
+      });
+    } catch (e) {
+      console.error('[faq/question] could not create notification', e);
+    }
 
     // Tells the page whether to promise a reply — saying "we'll get back to
     // you" to someone who left no address would be a lie.

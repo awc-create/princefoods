@@ -64,12 +64,12 @@ export default function CustomerDiscountsTable({
                 <td>
                   {r.applyShippingDiscount
                     ? `${r.shippingPercentOffDry ?? r.shippingPercentOffFrozen ?? 0}%`
-                    : '—'}
+                    : '-'}
                 </td>
                 <td>
                   {fmtDate(r.startsAt)} → {fmtDate(r.endsAt)}
                 </td>
-                <td>{r.note ?? '—'}</td>
+                <td>{r.note ?? '-'}</td>
                 <td>
                   <span className={`${styles.pill} ${statusClass(r.status)}`}>
                     {statusLabel(r.status)}

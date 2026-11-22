@@ -161,7 +161,7 @@ export default function OrdersClient() {
     new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(
       (pence ?? 0) / 100
     );
-  const formatKg = (g?: number | null) => (g ? `${(g / 1000).toFixed(2)} kg` : '—');
+  const formatKg = (g?: number | null) => (g ? `${(g / 1000).toFixed(2)} kg` : '-');
 
   const hasFilters = Boolean(urlQ || status || paymentStatus || from || to) ||
     provider !== 'all' ||
@@ -253,7 +253,7 @@ export default function OrdersClient() {
           Status:&nbsp;
           <select value={status} onChange={(e) => setParams({ status: e.target.value })}>
             <option value="">All</option>
-            <option value="PAID">Paid — ready to pack</option>
+            <option value="PAID">Paid, ready to pack</option>
             <option value="FULFILLED">Completed</option>
             <option value="CANCELLED">Cancelled</option>
             <option value="REFUNDED">Refunded</option>

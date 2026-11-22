@@ -13,7 +13,7 @@ const DEFAULTS: HomeSettingsDTO = {
   hero: {
     title: 'South Asian Groceries, Delivered.',
     subtitle:
-      'Since 2007—authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
+      'Since 2007, authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
     primaryCtaLabel: 'Shop Best Sellers',
     primaryCtaHref: '/shop',
     secondaryCtaLabel: 'Browse Collections',

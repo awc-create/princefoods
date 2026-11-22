@@ -70,7 +70,7 @@ export async function GET() {
     );
   } catch (e) {
     console.error('[worklist]', e);
-    // The dashboard degrades to "—" rather than showing misleading zeros.
+    // The dashboard degrades to "-" rather than showing misleading zeros.
     return NextResponse.json({ ok: false, error: 'Could not load the work list.' }, { status: 500 });
   }
 }

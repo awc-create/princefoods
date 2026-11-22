@@ -206,7 +206,7 @@ export default async function TrackingPage({
               <div style={{ display: 'grid', gap: 2 }}>
                 <div style={{ fontWeight: 950 }}>{s.carrier}</div>
                 <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-                  {s.waybill ?? '—'}
+                  {s.waybill ?? '-'}
                   {s.trackingUrl ? (
                     <>
                       {' '}
@@ -229,7 +229,7 @@ export default async function TrackingPage({
               </div>
 
               <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-                {s.shippedAt ? new Date(s.shippedAt).toLocaleString() : '—'}
+                {s.shippedAt ? new Date(s.shippedAt).toLocaleString() : '-'}
               </div>
             </div>
           ))

@@ -320,7 +320,7 @@ export default function ProductsAnalyticsPage() {
                       </div>
                     </div>
                   </td>
-                  <td style={td}>{r.price != null ? formatGBP(Math.round(r.price * 100)) : '—'}</td>
+                  <td style={td}>{r.price != null ? formatGBP(Math.round(r.price * 100)) : '-'}</td>
                   <td style={td}>{r.views}</td>
                   <td style={td}>{r.clicks}</td>
                   <td style={td}>{r.ctr.toFixed(3)}</td>

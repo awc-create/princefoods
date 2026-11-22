@@ -39,7 +39,7 @@ const money = (p: number, currency = 'GBP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format((p ?? 0) / 100);
 
 const fmtKg = (g?: number | null) =>
-  g && g > 0 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : '—';
+  g && g > 0 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : '-';
 
 /** Pull bytes from local path, http(s), or Next proxy */
 async function loadImageBytes(src?: string | null): Promise<Uint8Array | null> {
@@ -142,7 +142,7 @@ function addressLines(
     country: string | null;
   } | null
 ) {
-  if (!a) return ['—'];
+  if (!a) return ['-'];
   return [
     [a.firstName ?? '', a.lastName ?? ''].filter(Boolean).join(' ').trim(),
     a.line1 ?? '',
@@ -393,7 +393,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
 
     // SKU + FROZEN flag
     const metaY = Math.min(y - ROW_THUMB + 18, ny - 6);
-    page.drawText(`SKU: ${p.sku ?? '—'}`, {
+    page.drawText(`SKU: ${p.sku ?? '-'}`, {
       x: X_NAME,
       y: metaY,
       size: 11,
@@ -559,7 +559,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   const paymentNote =
     order.paymentProvider || order.paymentStatus
       ? `Paid via ${order.paymentProvider ?? ''} ${order.paymentStatus ?? ''}`.trim()
-      : '—';
+      : '-';
 
   page.drawText(shippingNote, { x: shipX, y: shipNoteY, size: 11.5, font: fontReg, color: GREY });
   page.drawText(paymentNote, { x: billX, y: billNoteY, size: 11.5, font: fontReg, color: GREY });

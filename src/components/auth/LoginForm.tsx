@@ -260,10 +260,10 @@ export default function LoginForm({
           <div className={styles.magicBox}>
             <h3 className={styles.magicTitle}>Sign in with a link</h3>
             <p className={styles.magicSub}>
-              We&apos;ll email you a one-click sign-in link — no password needed.
+              We&apos;ll email you a one-click sign-in link, no password needed.
             </p>
             {magicSent ? (
-              <p className={styles.ok}>✅ Check your inbox — a sign-in link is on its way.</p>
+              <p className={styles.ok}>✅ Check your inbox, a sign-in link is on its way.</p>
             ) : (
               <form onSubmit={sendMagicLink} className={styles.form}>
                 <input

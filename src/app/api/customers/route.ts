@@ -4,19 +4,22 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-interface GroupByUserKey {
-  userKey: string;
+/* These counts used to read ChatThread, a table nothing ever wrote to, so the
+   conversation column on the customers page was permanently zero. They now
+   read the contact threads that the Contact page actually creates. */
+interface GroupByUserId {
+  userId: string | null;
   _count: { _all: number };
 }
 interface GroupByEmail {
-  customerEmail: string | null;
+  email: string;
   _count: { _all: number };
 }
 interface LatestThread {
-  userKey: string | null;
-  customerEmail: string | null;
-  lastUserAt: Date | null;
-  lastAdminAt: Date | null;
+  userId: string | null;
+  email: string;
+  lastCustomerAt: Date | null;
+  lastStaffAt: Date | null;
 }
 
 export async function GET(req: NextRequest) {
@@ -73,34 +76,37 @@ export async function GET(req: NextRequest) {
   const userIds = users.map((u) => u.id);
   const emails = users.map((u) => u.email);
 
-  const [threadsByUserKey, threadsByEmail] = await Promise.all([
-    prisma.chatThread.groupBy({
-      by: ['userKey'],
+  const [threadsByUserId, threadsByEmail] = await Promise.all([
+    prisma.contactThread.groupBy({
+      by: ['userId'],
       _count: { _all: true },
-      where: { userKey: { in: userIds } }
-    }) as unknown as Promise<GroupByUserKey[]>,
-    prisma.chatThread.groupBy({
-      by: ['customerEmail'],
+      where: { userId: { in: userIds } }
+    }) as unknown as Promise<GroupByUserId[]>,
+    prisma.contactThread.groupBy({
+      by: ['email'],
       _count: { _all: true },
-      where: { customerEmail: { in: emails } }
+      where: { email: { in: emails } }
     }) as unknown as Promise<GroupByEmail[]>
   ]);
 
-  const latestByUserId = (await prisma.chatThread.findMany({
-    where: { OR: [{ userKey: { in: userIds } }, { customerEmail: { in: emails } }] },
-    select: { userKey: true, customerEmail: true, lastUserAt: true, lastAdminAt: true },
-    orderBy: [{ lastUserAt: 'desc' }, { lastAdminAt: 'desc' }]
+  const latestByUserId = (await prisma.contactThread.findMany({
+    where: { OR: [{ userId: { in: userIds } }, { email: { in: emails } }] },
+    select: { userId: true, email: true, lastCustomerAt: true, lastStaffAt: true },
+    orderBy: [{ lastCustomerAt: 'desc' }, { lastStaffAt: 'desc' }]
   })) as LatestThread[];
 
   const items = users.map((u) => {
-    const byId = threadsByUserKey.find((t) => t.userKey === u.id)?._count._all ?? 0;
-    const byEmail = threadsByEmail.find((t) => t.customerEmail === u.email)?._count._all ?? 0;
-    const conversations = byId + byEmail;
+    // A signed-in sender matches on userId; a guest who used the same address
+    // matches on email. Counting both would double-count a signed-in sender,
+    // so prefer the id and fall back to the address.
+    const byId = threadsByUserId.find((t) => t.userId === u.id)?._count._all ?? 0;
+    const byEmail = threadsByEmail.find((t) => t.email === u.email)?._count._all ?? 0;
+    const conversations = byId || byEmail;
 
-    const latest = latestByUserId.find((t) => t.userKey === u.id || t.customerEmail === u.email);
+    const latest = latestByUserId.find((t) => t.userId === u.id || t.email === u.email);
     const lastActivity = latest
       ? new Date(
-          Math.max(latest.lastUserAt?.getTime() ?? 0, latest.lastAdminAt?.getTime() ?? 0)
+          Math.max(latest.lastCustomerAt?.getTime() ?? 0, latest.lastStaffAt?.getTime() ?? 0)
         ).toLocaleString()
       : null;
 

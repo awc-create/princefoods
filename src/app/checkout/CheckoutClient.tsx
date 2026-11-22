@@ -200,7 +200,7 @@ function itemKeyOf(x: { productId?: string | null; sku?: string | null; name: st
  */
 function friendlyOrderError(raw: string): string {
   if (/price mismatch/i.test(raw)) {
-    return 'Some prices in your basket have changed since you added them. Your basket has been updated — please review the total and try again.';
+    return 'Some prices in your basket have changed since you added them. Your basket has been updated. Please review the total and try again.';
   }
   if (/out of stock/i.test(raw)) return raw; // already written for customers
   if (/too many/i.test(raw)) return 'Too many attempts just now. Please wait a moment and try again.';
@@ -1274,7 +1274,7 @@ export default function CheckoutClient({ email }: { email: string | null }) {
       </div>
 
       <p className={styles.muted} style={{ marginTop: 12 }}>
-        Shipping: {shippingLabel ? shippingLabel : '—'} • Total shown includes delivery.
+        Shipping: {shippingLabel ? shippingLabel : '-'} • Total shown includes delivery.
       </p>
     </main>
   );

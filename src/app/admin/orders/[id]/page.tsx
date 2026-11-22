@@ -381,7 +381,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   });
 
   const promoLabel = order.promotion
-    ? `${order.promotion.code}${order.promotion.name ? ` — ${order.promotion.name}` : ''}`
+    ? `${order.promotion.code}${order.promotion.name ? `: ${order.promotion.name}` : ''}`
     : (order.promotionCode ?? null);
 
   const deliveryPreview = order.shippingAddress
@@ -575,7 +575,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 >
                   <span style={{ fontSize: 20 }}>📦</span>
                   <span style={{ fontWeight: 700, color: '#15803d' }}>
-                    Pack {totalQty} items total — includes{' '}
+                    Pack {totalQty} items total, includes{' '}
                     {freeItems.reduce((s: number, it: OrderItemRow) => s + it.quantity, 0)} free
                     (highlighted in green below)
                   </span>
@@ -638,13 +638,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                                     borderRadius: 999
                                   }}
                                 >
-                                  🎁 FREE — PACK THIS
+                                  🎁 FREE: PACK THIS
                                 </span>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td style={td}>{it.sku ?? '—'}</td>
+                        <td style={td}>{it.sku ?? '-'}</td>
                         <td style={td}>
                           {isFree ? (
                             <span style={{ color: '#16a34a', fontWeight: 700 }}>FREE</span>
@@ -661,7 +661,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         >
                           {it.quantity}
                         </td>
-                        <td style={td}>{lineG ? formatKg(lineG) : '—'}</td>
+                        <td style={td}>{lineG ? formatKg(lineG) : '-'}</td>
                         <td style={td}>
                           {isFree ? (
                             <span style={{ color: '#16a34a' }}>£0.00</span>
@@ -711,7 +711,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         {new Date(p.createdAt).toLocaleString('en-GB')}
                       </span>
                       <span style={{ color: '#888', fontSize: 13 }}>
-                        paid by {p.provider === 'test' ? 'test payment' : (p.provider ?? '—')}
+                        paid by {p.provider === 'test' ? 'test payment' : (p.provider ?? '-')}
                       </span>
                     </div>
 
@@ -728,8 +728,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         Technical details
                       </summary>
                       <div style={{ color: '#888', fontSize: 13, marginTop: 4 }}>
-                        intent: {p.intentId ?? '—'} • charge: {p.chargeId ?? '—'} • refund:{' '}
-                        {p.refundId ?? '—'}
+                        intent: {p.intentId ?? '-'} • charge: {p.chargeId ?? '-'} • refund:{' '}
+                        {p.refundId ?? '-'}
                         {p.idempotencyKey ? <> • key: {p.idempotencyKey}</> : null}
                       </div>
                     </details>
@@ -760,7 +760,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       const freeTxt =
                         autoAdd.length > 0
                           ? autoAdd.map((x) => `${x.name} ×${x.qty}`).join(', ')
-                          : '—';
+                          : '-';
 
                       return (
                         <tr key={o.id} style={{ borderTop: '1px solid #222' }}>
@@ -804,7 +804,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         <td style={td}>
                           {cd.applyShippingDiscount
                             ? `${cd.shippingPercentOffDry ?? 0}% dry / ${cd.shippingPercentOffFrozen ?? 0}% frozen`
-                            : '—'}
+                            : '-'}
                         </td>
                         <td style={{ ...td, color: '#16a34a', fontWeight: 700 }}>
                           -{formatMoney(cd.discountPence, currency)}
@@ -812,7 +812,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         <td style={{ ...td, color: '#16a34a', fontWeight: 700 }}>
                           {cd.shippingDiscountPence > 0
                             ? `-${formatMoney(cd.shippingDiscountPence, currency)}`
-                            : '—'}
+                            : '-'}
                         </td>
                       </tr>
                     ))}
@@ -899,11 +899,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             >
               <div>
                 <span style={{ color: '#888' }}>Payment provider:&nbsp;</span>
-                <span>{order.paymentProvider ?? '—'}</span>
+                <span>{order.paymentProvider ?? '-'}</span>
               </div>
               <div>
                 <span style={{ color: '#888' }}>Payment intent:&nbsp;</span>
-                <span>{order.paymentIntentId ?? '—'}</span>
+                <span>{order.paymentIntentId ?? '-'}</span>
               </div>
               {order.notes && (
                 <div>
@@ -961,7 +961,7 @@ function AddrCard({ title, addr }: { title: string; addr: AddressSnapshot | null
     return (
       <div style={{ border: '1px solid #222', borderRadius: 10, padding: 10 }}>
         <div style={{ fontWeight: 600, marginBottom: 6 }}>{title}</div>
-        <div style={{ color: '#888' }}>—</div>
+        <div style={{ color: '#888' }}>-</div>
       </div>
     );
   }

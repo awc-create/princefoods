@@ -233,7 +233,7 @@ export default function ProductBuyBox({ product }: { product: PDPProduct }) {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          Only {product.inventory} left — order soon.
+          Only {product.inventory} left, so order soon.
         </motion.p>
       )}
     </motion.div>

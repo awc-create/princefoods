@@ -514,7 +514,7 @@ export default function OrderSummary({
       {promoState.status === 'applied' && !usingOffers && (
         <p className={styles.promoHint}>
           ✅ Applied: <strong>{promoState.code}</strong>
-          {promoState.name ? <> — {promoState.name}</> : null}
+          {promoState.name ? <>, {promoState.name}</> : null}
           {promoTotalShown > 0 ? <> ({penceToGBP(promoTotalShown)} off)</> : null}
         </p>
       )}

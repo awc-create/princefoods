@@ -121,7 +121,7 @@ export default function ProductEditPage() {
         setP(data.product as Product);
         savedRef.current = JSON.stringify(data.product);
       } catch {
-        if (!ignore) setLoadErr('Network error — could not load product.');
+        if (!ignore) setLoadErr('Network error, could not load product.');
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -167,7 +167,7 @@ export default function ProductEditPage() {
         toast.error(err?.message ?? `Save failed (${res.status}).`);
       }
     } catch {
-      toast.error('Network error — could not save.');
+      toast.error('Network error, could not save.');
     } finally {
       setSaving(false);
     }
@@ -271,7 +271,7 @@ export default function ProductEditPage() {
                 value={p.inventory ?? ''}
                 onChange={(e) => set('inventory', e.target.value || null)}
               >
-                <option value="">— Not set —</option>
+                <option value="">Not set</option>
                 {inventoryChoices.map((opt) => (
                   <option key={opt} value={opt}>
                     {inventoryLabel(opt)}
@@ -285,7 +285,7 @@ export default function ProductEditPage() {
                 value={p.categoryId ?? ''}
                 onChange={(e) => set('categoryId', e.target.value || null)}
               >
-                <option value="">— None —</option>
+                <option value="">None</option>
                 {parentCats.map((cat) => (
                   <optgroup key={cat.id} label={cat.name}>
                     <option value={cat.id}>{cat.name} (parent)</option>
@@ -373,7 +373,7 @@ export default function ProductEditPage() {
                 value={p.discountMode ?? ''}
                 onChange={(e) => set('discountMode', e.target.value || null)}
               >
-                <option value="">— None —</option>
+                <option value="">None</option>
                 <option value="PERCENT">% off</option>
                 <option value="AMOUNT">£ off</option>
               </select>
@@ -472,7 +472,7 @@ export default function ProductEditPage() {
                       value={currentType}
                       onChange={(e) => set(typeKey, e.target.value || null)}
                     >
-                      <option value="">— Select —</option>
+                      <option value="">Select…</option>
                       {typeChoices.map((t) => (
                         <option key={t} value={t}>
                           {optionTypeLabel(t)}

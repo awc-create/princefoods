@@ -159,7 +159,7 @@ export default function CategorySidebar({
         <div className={styles.priceHeader}>
           <h4>Filter by price</h4>
           <span className={styles.rangeText}>
-            {currency(minVal)} — {currency(maxVal)}
+            {currency(minVal)} to {currency(maxVal)}
           </span>
         </div>
 

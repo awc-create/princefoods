@@ -34,6 +34,8 @@ interface AnswerBody {
   publish?: boolean;
   /** Public wording of the question — defaults to what the customer typed. */
   publicQuestion?: string;
+  /** Section heading to file it under on the public page. Blank = ungrouped. */
+  category?: string;
   /** Close without replying (spam, duplicate, not a question). */
   dismiss?: boolean;
 }
@@ -87,10 +89,11 @@ export async function POST(req: Request) {
         // `Faq.question` is unique, so re-publishing the same wording must
         // update the existing entry rather than blow up with a constraint
         // error in front of the admin.
+        const category = body.category?.trim() ? body.category.trim() : null;
         const faq = await tx.faq.upsert({
           where: { question: publicQuestion },
-          create: { question: publicQuestion, answer, active: true },
-          update: { answer, active: true }
+          create: { question: publicQuestion, answer, active: true, category },
+          update: { answer, active: true, category }
         });
         publishedFaqId = faq.id;
       }

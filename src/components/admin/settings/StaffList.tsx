@@ -48,7 +48,7 @@ export default function StaffList() {
     <ul className={styles.staffList}>
       {staffList.map(user => (
         <li key={user.id}>
-          {user.name} ({user.role}) — {user.email}
+          {user.name} ({user.role}), {user.email}
           <button
             onClick={() => handleDelete(user.id)}
             className={styles.deleteBtn}

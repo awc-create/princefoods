@@ -401,7 +401,7 @@ export async function POST(req: Request) {
       // marked PAID/CAPTURED without ever reaching Stripe. Refuse outright.
       if (dbPricePence <= 0) {
         return bad(
-          `Sorry — "${dbProduct.name}" isn't available to buy at the moment. Please remove it to continue.`,
+          `Sorry, "${dbProduct.name}" isn't available to buy at the moment. Please remove it to continue.`,
           409
         );
       }
@@ -426,8 +426,8 @@ export async function POST(req: Request) {
     if (unavailable.length) {
       return bad(
         unavailable.length === 1
-          ? `Sorry — "${unavailable[0]}" is out of stock. Please remove it to continue.`
-          : `Sorry — these are out of stock: ${unavailable.join(', ')}. Please remove them to continue.`,
+          ? `Sorry, "${unavailable[0]}" is out of stock. Please remove it to continue.`
+          : `Sorry, these are out of stock: ${unavailable.join(', ')}. Please remove them to continue.`,
         409
       );
     }

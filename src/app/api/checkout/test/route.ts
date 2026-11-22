@@ -156,7 +156,7 @@ export async function POST(req: NextRequest) {
     if (!it.productId) continue;
     const dbPricePence = priceById.get(it.productId);
     if (dbPricePence && dbPricePence > 0 && it.unitPrice !== dbPricePence) {
-      return bad(`Price mismatch for item — expected ${dbPricePence}p, got ${it.unitPrice}p.`);
+      return bad(`Price mismatch for item: expected ${dbPricePence}p, got ${it.unitPrice}p.`);
     }
   }
 

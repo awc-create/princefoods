@@ -465,7 +465,7 @@ export default function AddressesTab() {
                       {a.firstName || a.lastName ? (
                         <strong>{[a.firstName, a.lastName].filter(Boolean).join(' ')}</strong>
                       ) : (
-                        <strong>—</strong>
+                        <strong>-</strong>
                       )}
                     </div>
 

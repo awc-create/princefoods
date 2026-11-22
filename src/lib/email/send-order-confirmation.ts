@@ -77,7 +77,7 @@ export async function sendOrderConfirmationEmail(orderId: string): Promise<void>
     await resend.emails.send({
       from,
       to: order.contactEmail,
-      subject: `Order confirmed — #${ref}`,
+      subject: `Order confirmed: #${ref}`,
       html
     });
 

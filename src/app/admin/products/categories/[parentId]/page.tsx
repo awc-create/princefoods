@@ -52,7 +52,7 @@ export default function CategoryChildrenPage() {
 
   return (
     <section className={styles.wrap}>
-      <h2>{parent.name} — Children</h2>
+      <h2>{parent.name} · Children</h2>
 
       <form onSubmit={createChild} className={styles.inlineForm}>
         <input

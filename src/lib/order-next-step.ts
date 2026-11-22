@@ -84,7 +84,7 @@ export function getOrderNextStep(o: OrderStateInput): NextStep {
     return {
       tone: 'waiting',
       title: 'Waiting for payment',
-      detail: "Don't pack this yet. It will move to “Paid — ready to pack” once the payment clears."
+      detail: "Don't pack this yet. It will move to “Paid, ready to pack” once the payment clears."
     };
   }
 
@@ -134,7 +134,7 @@ export function getOrderNextStep(o: OrderStateInput): NextStep {
       tone: 'action',
       title: 'Label ready to print',
       detail:
-        'Print the label and stick it on the parcel. Then let the customer know it is on the way — that also sends their tracking link.',
+        'Print the label and stick it on the parcel. Then let the customer know it is on the way. That also sends their tracking link.',
       primary: printLabel,
       secondary: { label: 'Email tracking to customer', action: 'notify-customer' }
     };

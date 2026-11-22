@@ -351,7 +351,14 @@ model Faq {
   active    Boolean  @default(true)
   position  Int      @default(0)
 
+  /// Free text, not an enum or a join table: the set of useful groupings
+  /// ("Delivery", "Payments", "Frozen items") is Jacob's to decide and will
+  /// change, and a schema migration is the wrong cost for renaming a heading.
+  /// Null or empty means ungrouped — those render in a general section last.
+  category String?
+
   @@index([position, updatedAt])
+  @@index([category, position])
 }
 
 model FaqSettings {
@@ -1472,4 +1479,74 @@ enum ReturnResolution {
   STORE_CREDIT
   CUSTOMER_COLLECT
   NO_ACTION
+}
+
+/// A message sent from the public Contact page, and the conversation that
+/// follows it.
+///
+/// Until now the contact form posted to an endpoint that did not exist, so
+/// every message was lost while the customer was told it had been received.
+/// Messages are rows now, which also lets a signed-in customer see the thread
+/// in their account rather than wondering whether anyone got it.
+model ContactThread {
+  id String @id @default(cuid())
+
+  /// Short human reference quoted back to the customer ("ticket #AB12CD").
+  ref String @unique
+
+  /// Captured from the form. A thread is deliberately possible without an
+  /// account: most people contacting a shop are not signed in.
+  name    String
+  email   String
+  phone   String?
+  address String?
+  subject String?
+
+  /// Set when the sender was signed in, so it can appear in their account.
+  userId String?
+
+  status ContactThreadStatus @default(NEW)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Drives "needs a reply" in the admin and the unread dot for the customer.
+  lastCustomerAt DateTime  @default(now())
+  lastStaffAt    DateTime?
+  customerReadAt DateTime?
+
+  messages ContactMessage[]
+
+  @@index([status, updatedAt])
+  @@index([userId, updatedAt])
+  @@index([email, updatedAt])
+}
+
+model ContactMessage {
+  id       String        @id @default(cuid())
+  threadId String
+  thread   ContactThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  author     ContactAuthor
+  body       String
+  /// Which staff member wrote it, for STAFF messages.
+  staffEmail String?
+
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+enum ContactThreadStatus {
+  /// Waiting on staff.
+  NEW
+  /// Staff have replied at least once.
+  ANSWERED
+  /// Dealt with; no further reply expected.
+  CLOSED
+}
+
+enum ContactAuthor {
+  CUSTOMER
+  STAFF
 }

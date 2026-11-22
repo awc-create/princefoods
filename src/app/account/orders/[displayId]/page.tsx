@@ -141,7 +141,7 @@ export default async function AccountOrderPage({
                   Status: {primaryTracking?.status || 'PENDING'}
                 </span>
                 <span className={styles.badgeMuted}>
-                  Tracking: {primaryTracking?.trackingNumber ?? primaryTracking?.waybill ?? '—'}
+                  Tracking: {primaryTracking?.trackingNumber ?? primaryTracking?.waybill ?? '-'}
                 </span>
               </div>
             ) : (
@@ -238,7 +238,7 @@ export default async function AccountOrderPage({
               Not happy with your order?
             </p>
             <a
-              href={`mailto:support@prince-foods.com?subject=Return request — Order %23${order.displayId}&body=Hi, I would like to request a return for order %23${order.displayId}.%0A%0AItems I'd like to return:%0A${order.items.map((i) => `- ${i.name} x${i.quantity}`).join('%0A')}`}
+              href={`mailto:support@prince-foods.com?subject=Return request for Order %23${order.displayId}&body=Hi, I would like to request a return for order %23${order.displayId}.%0A%0AItems I'd like to return:%0A${order.items.map((i) => `- ${i.name} x${i.quantity}`).join('%0A')}`}
               className={styles.btnGhost}
               style={{
                 display: 'inline-flex',

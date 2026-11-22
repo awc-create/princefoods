@@ -71,7 +71,7 @@ const DEFAULT_PROMOTION_BANNER: HomePromotionBannerSettings = {
 
 const DEFAULT_HERO_SETTINGS: HeroSettings = {
   title: 'South Asian Groceries, Delivered.',
-  subtitle: 'Since 2007—authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
+  subtitle: 'Since 2007, authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
   primaryCtaLabel: 'Shop Best Sellers',
   primaryCtaHref: '/shop',
   secondaryCtaLabel: 'Browse Collections',

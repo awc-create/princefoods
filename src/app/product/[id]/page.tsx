@@ -28,7 +28,7 @@ export async function generateMetadata({
   return {
     title: p.name,
     description:
-      p.description?.slice(0, 155) ?? `Buy ${p.name} from Prince Foods — fast UK delivery.`,
+      p.description?.slice(0, 155) ?? `Buy ${p.name} from Prince Foods. Fast UK delivery.`,
     openGraph: {
       title: p.name,
       description: p.description?.slice(0, 155) ?? `Buy ${p.name} from Prince Foods.`,

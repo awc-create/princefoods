@@ -11,7 +11,7 @@ import Providers from './providers';
 
 export const metadata: Metadata = {
   metadataBase: urlFrom(absUrl('/')),
-  title: { default: 'Prince Foods', template: '%s — Prince Foods' },
+  title: { default: 'Prince Foods', template: '%s | Prince Foods' },
   description: 'South Asian groceries at unbeatable everyday prices.',
   openGraph: { images: [absUrl('/og.png')] },
   twitter: { images: [absUrl('/og.png')] },

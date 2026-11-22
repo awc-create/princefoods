@@ -669,7 +669,7 @@ export default function ShippingAdminClient() {
         <div>
           <h1 className={styles.h1}>Shipping</h1>
           <p className={styles.sub}>
-            Create zones for the whole UK, islands, counties, cities, even specific outcodes — then
+            Create zones for the whole UK, islands, counties, cities, even specific outcodes, then
             attach shipping rates (free/flat/weight/price/quantity).
           </p>
         </div>
@@ -850,7 +850,7 @@ export default function ShippingAdminClient() {
                           key={a}
                           type="button"
                           className={`${styles.areaPill} ${styles[`area_${status}`]}`}
-                          title={`${a}${UK_AREA_NAMES[a] ? ` — ${UK_AREA_NAMES[a]}` : ''}\nClick to include · Shift+click to exclude`}
+                          title={`${a}${UK_AREA_NAMES[a] ? `: ${UK_AREA_NAMES[a]}` : ''}\nClick to include · Shift+click to exclude`}
                           onClick={toggle}
                           onContextMenu={toggle}
                         >
@@ -973,7 +973,7 @@ export default function ShippingAdminClient() {
 
                   {z.rates.length === 0 && !isBlocked(z.notes) && (
                     <div className={styles.noRatesWarning}>
-                      ⚠️ <strong>No rates yet</strong> — customers can&apos;t checkout for this zone
+                      ⚠️ <strong>No rates yet</strong>, customers can&apos;t checkout for this zone
                       until you add a rate.
                     </div>
                   )}
@@ -1022,7 +1022,7 @@ export default function ShippingAdminClient() {
                           r.countryCode +
                           (prefix ? `:${prefix}` : '') +
                           (r.postcodeRegex ? ':re' : '');
-                        const tooltip = label ? `${prefix || r.countryCode} — ${label}` : pillText;
+                        const tooltip = label ? `${prefix || r.countryCode}: ${label}` : pillText;
                         return (
                           <span key={r.id} className={styles.pillTooltip} title={tooltip}>
                             {pillText}

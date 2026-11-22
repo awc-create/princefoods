@@ -122,7 +122,7 @@ export default function SendOfferEmailModal({
         throw new Error(json?.error ?? `Email blast failed (${res.status}).`);
       }
       if (json.run && json.run.ok === false) {
-        throw new Error(json.run.error ?? 'Blast created but sending failed — try again.');
+        throw new Error(json.run.error ?? 'Blast created but sending failed, try again.');
       }
 
       onSent({ recipients: json.recipients });
@@ -173,7 +173,7 @@ export default function SendOfferEmailModal({
           Email offer{offerName ? `: ${offerName}` : ''}
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: '#6b7280' }}>
-          Sends the offer email now. Safe to retry — this never re-creates the offer.
+          Sends the offer email now. Safe to retry. This never re-creates the offer.
         </p>
 
         {err && (

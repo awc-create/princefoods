@@ -130,7 +130,7 @@ export default function CustomerOffers({ customerId }: { customerId: string }) {
                             {r.order.displayId ?? r.order.id}
                           </Link>
                         ) : (
-                          '—'
+                          '-'
                         )}
                       </td>
                     </tr>

@@ -123,14 +123,14 @@ export default function CustomersPage() {
                         {r.email}
                       </a>
                     </td>
-                    <td className={styles.hideSm}>{r.phone ?? '—'}</td>
+                    <td className={styles.hideSm}>{r.phone ?? '-'}</td>
                     <td>
                       <span className={`${styles.role} ${styles[r.role.toLowerCase()]}`}>
                         {r.role}
                       </span>
                     </td>
                     <td>{r.conversations}</td>
-                    <td className={styles.hideSm}>{r.lastActivity ?? '—'}</td>
+                    <td className={styles.hideSm}>{r.lastActivity ?? '-'}</td>
                     <td>
                       <Link href={`/admin/customers/${r.id}`} className={styles.viewLink}>
                         View

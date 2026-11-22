@@ -85,7 +85,7 @@ export async function sendDispatchEmail(args: Args) {
       <div style="padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fafafa;">
         <p style="margin:0 0 6px;"><strong>Carrier:</strong> ${escapeHtml(args.carrier)}</p>
         <p style="margin:0 0 6px;"><strong>Tracking number:</strong> ${
-          safeWaybill ? escapeHtml(safeWaybill) : '—'
+          safeWaybill ? escapeHtml(safeWaybill) : '-'
         }</p>
 
         ${
@@ -134,7 +134,7 @@ export async function sendDispatchEmail(args: Args) {
     `Your order is on the way`,
     `Order: ${args.orderDisplayId}`,
     `Carrier: ${args.carrier}`,
-    `Tracking number: ${safeWaybill || '—'}`,
+    `Tracking number: ${safeWaybill || '-'}`,
     safeTracking ? `Carrier tracking: ${safeTracking}` : `Tracking link coming soon`,
     trackingPageUrl ? `Order & tracking: ${trackingPageUrl}` : '',
     ``,

@@ -337,7 +337,7 @@ export default function BuyApcLabelButton({
     const raw = weightInput.trim();
     if (!raw) return 'auto';
     const n = Number(raw);
-    if (!Number.isFinite(n) || n <= 0) return '—';
+    if (!Number.isFinite(n) || n <= 0) return '-';
     return `${(n / 1000).toFixed(2)} kg`;
   }, [weightInput]);
 
@@ -761,7 +761,7 @@ export default function BuyApcLabelButton({
         setShipmentId(res.shipment.id);
         setWaybill(res.shipment.waybill);
 
-        setMsg(`✅ Label purchased • Waybill: ${res.shipment.waybill ?? '—'}`);
+        setMsg(`✅ Label purchased • Waybill: ${res.shipment.waybill ?? '-'}`);
 
         onDone?.();
       } catch (e) {
@@ -936,7 +936,7 @@ export default function BuyApcLabelButton({
                       {serviceOptions.map((o) => (
                         <option key={o.code} value={o.code}>
                           {o.label}
-                          {o.meta ? ` — ${o.meta}` : ''}
+                          {o.meta ? `: ${o.meta}` : ''}
                         </option>
                       ))}
                     </select>

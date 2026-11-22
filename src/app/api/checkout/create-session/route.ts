@@ -1,5 +1,6 @@
 // src/app/api/checkout/create-session/route.ts
 import { prisma } from '@/lib/prisma';
+import { siteUrl } from '@/lib/site-url';
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
@@ -45,13 +46,16 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const base = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, '') ?? 'http://localhost:3000';
+    const base = siteUrl();
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       client_reference_id: order.id,
       customer_email: order.contactEmail,
-      success_url: `${base}/checkout/success?o=${order.displayId}`,
+      // /checkout/success does not exist — it never did, so every customer who
+      // paid landed on a 404 with their basket still full. The real page is
+      // /order-confirmation/[id], which also clears the cart on mount.
+      success_url: `${base}/order-confirmation/${order.id}?d=${encodeURIComponent(order.displayId)}`,
       cancel_url: `${base}/checkout?cancel=1`,
       line_items,
       metadata: {

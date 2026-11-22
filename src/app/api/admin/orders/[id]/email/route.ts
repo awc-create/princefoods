@@ -50,7 +50,7 @@ export async function PATCH(req: NextRequest, _ctx: unknown) {
     await logActivity(
       orderId,
       'NOTE',
-      `Customer email updated from "${order.contactEmail ?? '—'}" to "${nextEmail}"`
+      `Customer email updated from "${order.contactEmail ?? '-'}" to "${nextEmail}"`
     );
 
     return NextResponse.json({ ok: true, email: updated.contactEmail });

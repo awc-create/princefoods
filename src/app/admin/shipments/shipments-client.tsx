@@ -279,7 +279,7 @@ export default function ShipmentsClient() {
     setErr(null);
     try {
       await postJson(`/api/admin/shipments/${id}/dispatch`, { includeLabelLink: true });
-      toast.success('Shipment dispatched — tracking email queued.');
+      toast.success('Shipment dispatched, tracking email queued.');
       await load();
       router.refresh(); // optional (if you also have server components depending on this)
     } catch (e) {
@@ -440,7 +440,7 @@ export default function ShipmentsClient() {
 
             const disabled = busy === s.id;
 
-            const wb = s.waybill ?? s.trackingNumber ?? '—';
+            const wb = s.waybill ?? s.trackingNumber ?? '-';
 
             return (
               <div
@@ -472,11 +472,11 @@ export default function ShipmentsClient() {
                         {s.order?.displayId ?? s.orderId.slice(0, 8)} →
                       </Link>
                     ) : (
-                      '—'
+                      '-'
                     )}
                   </div>
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>
-                    {s.order?.contactEmail ?? '—'}
+                    {s.order?.contactEmail ?? '-'}
                   </div>
                 </div>
 
@@ -502,7 +502,7 @@ export default function ShipmentsClient() {
                 </div>
 
                 <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-                  {s.createdAt ? new Date(s.createdAt).toLocaleString() : '—'}
+                  {s.createdAt ? new Date(s.createdAt).toLocaleString() : '-'}
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
@@ -540,7 +540,7 @@ export default function ShipmentsClient() {
                     disabled={!canVoid || disabled}
                     onClick={() => void voidShipment(s)}
                     style={btnStyle('danger', !canVoid || disabled)}
-                    title="Cancels this shipment with APC — the label stops being valid"
+                    title="Cancels this shipment with APC. The label stops being valid"
                   >
                     Cancel label
                   </button>

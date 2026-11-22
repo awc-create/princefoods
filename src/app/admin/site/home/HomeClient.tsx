@@ -19,7 +19,7 @@ const DEFAULTS: HomeSettingsDTO = {
   hero: {
     title: 'South Asian Groceries, Delivered.',
     subtitle:
-      'Since 2007—authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
+      'Since 2007, authentic Indian & Sri Lankan favourites with fast UK & Ireland delivery.',
     primaryCtaLabel: 'Shop Best Sellers',
     primaryCtaHref: '/shop',
     secondaryCtaLabel: 'Browse Collections',
@@ -78,7 +78,7 @@ const DEFAULTS: HomeSettingsDTO = {
     autoplay: true,
     showCount: 4,
     items: [
-      { id: 'r1', name: 'Asha', text: 'Amazing selection—my go-to for Kerala groceries.' },
+      { id: 'r1', name: 'Asha', text: 'Amazing selection. My go-to for Kerala groceries.' },
       {
         id: 'r2',
         name: 'Rahul',

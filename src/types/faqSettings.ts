@@ -3,6 +3,8 @@ export interface FAQItem {
   question: string;
   answer: string;
   active?: boolean; // optional toggle to hide/show
+  /** Heading this sits under on the public page. Blank = ungrouped. */
+  category?: string | null;
 }
 
 export interface FAQSettingsDTO {

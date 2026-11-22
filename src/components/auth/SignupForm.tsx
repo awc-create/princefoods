@@ -245,7 +245,7 @@ export default function SignupForm() {
         <label className={styles.label} htmlFor="phone">
           Phone{' '}
           <span style={{ fontWeight: 400, opacity: 0.6 }}>
-            (optional — needed at checkout for delivery updates)
+            (optional, needed at checkout for delivery updates)
           </span>
         </label>
         <div className={styles.field}>

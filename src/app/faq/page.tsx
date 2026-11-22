@@ -12,8 +12,15 @@ export const metadata = {
   description: 'Get answers to common questions about our services.'
 };
 
-export default async function FaqPage() {
+export default async function FaqPage({
+  searchParams
+}: {
+  searchParams?: Promise<{ q?: string }>;
+}) {
   noStore();
+
+  const sp = (await searchParams) ?? {};
+  const initialQuery = typeof sp.q === 'string' ? sp.q.slice(0, 100) : '';
 
   const defaults: FAQSettingsDTO = {
     heading: 'FAQs',
@@ -29,7 +36,7 @@ export default async function FaqPage() {
     const faqs = await prisma.faq.findMany({
       where: { active: true },
       orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }],
-      select: { id: true, question: true, answer: true }
+      select: { id: true, question: true, answer: true, category: true }
     });
 
     initial = {
@@ -39,7 +46,8 @@ export default async function FaqPage() {
         id: f.id,
         question: f.question,
         answer: f.answer,
-        active: true
+        active: true,
+        category: f.category
       }))
     };
   } catch {
@@ -54,6 +62,7 @@ export default async function FaqPage() {
   return (
     <FaqClient
       initial={initial}
+      initialQuery={initialQuery}
       signedInAs={
         session?.user?.email
           ? { email: session.user.email, name: session.user.name ?? '' }

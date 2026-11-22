@@ -276,7 +276,7 @@ function VerifyClient() {
               ))}
             </div>
             <p className={styles.helper}>
-              Pro tip: paste the whole code — we’ll fill the boxes for you.
+              Pro tip: paste the whole code and we’ll fill the boxes for you.
             </p>
           </div>
 

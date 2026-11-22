@@ -25,8 +25,8 @@ function money(pence: number, currency = 'GBP') {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format((pence ?? 0) / 100);
 }
 const fmtKg = (g?: number | null) =>
-  g && g > 0 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : '—';
-const fmtG = (g?: number | null) => (g && g > 0 ? `${g} g` : '—');
+  g && g > 0 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : '-';
+const fmtG = (g?: number | null) => (g && g > 0 ? `${g} g` : '-');
 
 function exists(p: string) {
   try {
@@ -60,7 +60,7 @@ function loadFonts() {
 }
 
 function addressLines(a: AddressLike | null | undefined): string[] {
-  if (!a) return ['—'];
+  if (!a) return ['-'];
   return [
     [a.firstName ?? '', a.lastName ?? ''].filter(Boolean).join(' ').trim(),
     a.line1,
@@ -345,12 +345,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       drawCenter(colsW.qtyC, String(qty), cellBaseY, 10);
       drawCenter(colsW.priceC, money(it.unitPrice, order.currency), cellBaseY, 10);
       drawCenter(colsW.lineWtC, fmtG(lineW), cellBaseY, 10);
-      drawCenter(colsW.skuC, it.sku ?? '—', cellBaseY, 10);
+      drawCenter(colsW.skuC, it.sku ?? '-', cellBaseY, 10);
       drawRight(colsW.totalR, money(it.lineTotal, order.currency), cellBaseY, 10);
     } else {
       drawCenter(colsPlain.qtyC, String(qty), cellBaseY, 10);
       drawCenter(colsPlain.priceC, money(it.unitPrice, order.currency), cellBaseY, 10);
-      drawCenter(colsPlain.skuC, it.sku ?? '—', cellBaseY, 10);
+      drawCenter(colsPlain.skuC, it.sku ?? '-', cellBaseY, 10);
       drawRight(colsPlain.totalR, money(it.lineTotal, order.currency), cellBaseY, 10);
     }
 

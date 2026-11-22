@@ -15,7 +15,7 @@ const FALLBACK_ITEMS: ReviewItem[] = [
   {
     id: 'r1',
     name: 'Asha',
-    text: 'Amazing selection — my go-to for Kerala groceries. Nothing beats the authentic taste.'
+    text: 'Amazing selection. My go-to for Kerala groceries. Nothing beats the authentic taste.'
   },
   {
     id: 'r2',

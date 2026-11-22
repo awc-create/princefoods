@@ -184,7 +184,7 @@ export default function ProductAnalyticsClient({ id }: { id: string }) {
         {hasCharts ? (
           <Chart metric={metric} daily={daily} formatGBP={formatGBP} R={R} />
         ) : (
-          <div style={{ opacity: 0.7, padding: 12 }}>Chart unavailable — showing table:</div>
+          <div style={{ opacity: 0.7, padding: 12 }}>Chart unavailable, showing table:</div>
         )}
 
         {!hasCharts && (

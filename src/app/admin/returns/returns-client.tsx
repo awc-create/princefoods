@@ -212,11 +212,11 @@ export default function ReturnsClient({ baseUrl }: { baseUrl: string }) {
                     <>
                       <div>{r.shipment.carrier}</div>
                       <div style={{ opacity: 0.8 }}>
-                        {r.shipment.trackingNumber ?? r.shipment.waybill ?? '—'}
+                        {r.shipment.trackingNumber ?? r.shipment.waybill ?? '-'}
                       </div>
                     </>
                   ) : (
-                    '—'
+                    '-'
                   )}
                 </td>
 

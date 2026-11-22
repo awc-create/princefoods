@@ -9,6 +9,8 @@ interface FaqItemDTO {
   question: string;
   answer: string;
   visible?: boolean;
+  /** Heading on the public page. Blank/omitted leaves the entry ungrouped. */
+  category?: string | null;
 }
 interface SaveDTO {
   heading?: string;
@@ -54,7 +56,10 @@ export async function POST(req: Request) {
           question: it.question.trim(),
           answer: it.answer,
           active: it.visible !== false,
-          position: i
+          position: i,
+          // Normalise '' to null so "no category" has one representation and
+          // the public grouping doesn't end up with a blank-named section.
+          category: it.category?.trim() ? it.category.trim() : null
         };
         const exists = await tx.faq.findUnique({ where: { id: it.id } });
         if (exists) {

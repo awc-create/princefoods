@@ -45,11 +45,14 @@ const STATUS_LABEL: Record<FAQQuestionStatus, string> = {
 
 export default function FaqInbox({
   items,
-  onChanged
+  onChanged,
+  categories = []
 }: {
   items: FAQInboxItem[];
   /** Reload the page data after a question changes. */
   onChanged: () => void | Promise<void>;
+  /** Existing FAQ section names, offered as suggestions when publishing. */
+  categories?: string[];
 }) {
   const [filter, setFilter] = useState<Filter>('open');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -71,6 +74,13 @@ export default function FaqInbox({
 
   return (
     <div className={styles.wrap}>
+      {/* Shared by every row's section input. */}
+      <datalist id="faq-inbox-categories">
+        {categories.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+
       <div className={styles.filters} role="tablist" aria-label="Filter questions">
         {(['open', 'answered', 'all'] as Filter[]).map((f) => (
           <button
@@ -90,7 +100,7 @@ export default function FaqInbox({
       {shown.length === 0 ? (
         <div className={styles.empty}>
           {filter === 'open'
-            ? 'Nothing waiting — every question has been dealt with.'
+            ? 'Nothing waiting, every question has been dealt with.'
             : 'Nothing here yet.'}
         </div>
       ) : (
@@ -124,6 +134,7 @@ function InboxRow({
   const [answer, setAnswer] = useState(q.answer ?? '');
   const [publish, setPublish] = useState(q.published);
   const [publicQuestion, setPublicQuestion] = useState(q.question);
+  const [category, setCategory] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ kind: 'ok' | 'warn' | 'err'; text: string } | null>(null);
 
@@ -239,8 +250,26 @@ function InboxRow({
                 onChange={(e) => setPublicQuestion(e.target.value)}
               />
               <span className={styles.hint}>
-                Tidy up the wording — customers often type in shorthand, and this is what
+                Tidy up the wording. Customers often type in shorthand, and this is what
                 visitors will see.
+              </span>
+            </label>
+          )}
+
+          {publish && (
+            <label className={styles.field}>
+              <span className={styles.label}>Section on the FAQ page</span>
+              <input
+                className={styles.input}
+                list="faq-inbox-categories"
+                placeholder="No section"
+                maxLength={60}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              />
+              <span className={styles.hint}>
+                Groups it under a heading, e.g. Delivery or Payments. Leave blank to put it in
+                the general list.
               </span>
             </label>
           )}
@@ -265,7 +294,7 @@ function InboxRow({
               type="button"
               className={styles.primary}
               disabled={busy || !answer.trim()}
-              onClick={() => void send({ answer, publish, publicQuestion })}
+              onClick={() => void send({ answer, publish, publicQuestion, category })}
             >
               {busy
                 ? 'Saving…'

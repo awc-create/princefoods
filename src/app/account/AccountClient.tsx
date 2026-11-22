@@ -75,6 +75,8 @@ export default function AccountClient({
         const res = await fetch('/api/account/messages', { cache: 'no-store' });
         const json = (await res.json()) as {
           ok?: boolean;
+          // Covers both FAQ answers and contact replies — the endpoint merges
+          // them, so the badge is one count rather than two.
           messages?: Array<{ unread: boolean }>;
         };
         if (cancelled || !res.ok || !json.ok) return;
@@ -167,7 +169,7 @@ export default function AccountClient({
             body: JSON.stringify({ email: newEmail, next: '/account?tab=profile' })
           });
           setMsg(
-            `Profile updated. A verification email has been sent to ${newEmail} — please check your inbox.`
+            `Profile updated. A verification email has been sent to ${newEmail}. Please check your inbox.`
           );
         } else {
           setMsg('Profile updated.');

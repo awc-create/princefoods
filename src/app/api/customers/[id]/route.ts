@@ -52,29 +52,24 @@ export async function GET(_: NextRequest, ctx: unknown) {
   });
   if (!user) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  const [threadsById, threadsByEmail] = await Promise.all([
-    prisma.chatThread.findMany({
-      where: { userKey: user.id },
-      orderBy: { createdAt: 'asc' },
-      take: 10,
-      include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } }
-    }),
-    prisma.chatThread.findMany({
-      where: { customerEmail: user.email },
-      orderBy: { createdAt: 'asc' },
-      take: 10,
-      include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } }
-    })
-  ]);
-
-  const threads = [...threadsById, ...threadsByEmail]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 10);
+  // Was ChatThread, which nothing ever created, so this panel was always
+  // empty. One query covering both match routes, rather than two that then
+  // have to be de-duplicated: a signed-in sender matches on BOTH userId and
+  // email, and the old code listed those threads twice.
+  const threads = await prisma.contactThread.findMany({
+    where: { OR: [{ userId: user.id }, { email: user.email }] },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+    include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } }
+  });
 
   const conversations = threads.length;
   const lastInteraction = threads[0]
     ? new Date(
-        Math.max(threads[0].lastUserAt?.getTime() ?? 0, threads[0].lastAdminAt?.getTime() ?? 0)
+        Math.max(
+          threads[0].lastCustomerAt?.getTime() ?? 0,
+          threads[0].lastStaffAt?.getTime() ?? 0
+        )
       ).toLocaleString()
     : null;
 
@@ -83,11 +78,13 @@ export async function GET(_: NextRequest, ctx: unknown) {
     stats: { conversations, lastInteraction },
     recentThreads: threads.map((t) => ({
       id: t.id,
+      ref: t.ref,
       status: t.status,
+      subject: t.subject,
       createdAt: t.createdAt,
-      lastUserAt: t.lastUserAt,
-      lastAdminAt: t.lastAdminAt,
-      lastMessagePreview: t.messages[0]?.content?.slice(0, 140) || ''
+      lastUserAt: t.lastCustomerAt,
+      lastAdminAt: t.lastStaffAt,
+      lastMessagePreview: t.messages[0]?.body?.slice(0, 140) || ''
     }))
   });
 }

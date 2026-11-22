@@ -46,7 +46,7 @@ export default function ContactClient() {
 
     // Honeypot (bot protection)
     if (form.company?.trim()) {
-      setOk('Thanks — we’ve got your message. We’ll reply within 24–48 hours.');
+      setOk('Thanks, we’ve got your message. We’ll reply within 24–48 hours.');
       resetForm();
       return;
     }
@@ -60,10 +60,23 @@ export default function ContactClient() {
         body: JSON.stringify(form)
       });
 
-      const data = res.ok ? ((await res.json()) as { ticketId?: string }) : {};
+      const data = (await res.json().catch(() => ({}))) as { ticketId?: string; error?: string };
+
+      // fetch() does not throw on 4xx/5xx. This previously ignored a failed
+      // response and showed the success message anyway, so a message that was
+      // never delivered looked delivered.
+      if (!res.ok) {
+        setErr(
+          res.status === 429
+            ? 'You’ve sent a few messages already. Please try again shortly, or email support@prince-foods.com.'
+            : (data.error ??
+              'Something went wrong. Please try again or email support@prince-foods.com.')
+        );
+        return;
+      }
 
       setOk(
-        `Thanks — we’ve got it${
+        `Thanks, we’ve got it${
           data?.ticketId ? ` (ticket #${data.ticketId})` : ''
         }. We’ll reply within 24–48 hours.`
       );
@@ -142,9 +155,15 @@ export default function ContactClient() {
           </div>
 
           <nav className={styles.quickLinks} aria-label="Quick answers">
-            <a href="/faq#orders">Where is my order?</a>
-            <a href="/faq#frozen">Frozen items</a>
-            <a href="/wholesale">Wholesale</a>
+            {/* These used #orders / #frozen anchors that nothing on the FAQ
+                page ever defined, FAQ entries are admin-managed, so no fixed
+                anchor id can be guaranteed. They now pre-fill the FAQ search
+                instead, which works against whatever Jacob has published.
+                "Wholesale" was removed: it linked to /wholesale, which has
+                never existed here. Restore it pointing at the B2B site once
+                that has a public address. */}
+            <a href="/faq?q=order">Where is my order?</a>
+            <a href="/faq?q=frozen">Frozen items</a>
           </nav>
         </div>
 

@@ -267,7 +267,7 @@ export default function CancelDialog({
               />
               <span>
                 Full refund to card (£{maxRefundPounds})
-                {isTestOrder ? ' — disabled in test orders' : ''}
+                {isTestOrder ? ', disabled in test orders' : ''}
               </span>
             </label>
 

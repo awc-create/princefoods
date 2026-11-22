@@ -152,7 +152,7 @@ export default function CustomerDetailPage() {
             </li>
             <li>
               <strong>Last interaction</strong>
-              <span>{stats?.lastInteraction ?? '—'}</span>
+              <span>{stats?.lastInteraction ?? '-'}</span>
             </li>
             <li>
               <strong>Joined</strong>

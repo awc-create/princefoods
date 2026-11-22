@@ -70,7 +70,7 @@ function makeRows(keys: string[], prevObj: unknown, nextObj: unknown): Row[] {
 
 const fmt = (v: unknown) =>
   v == null || v === ''
-    ? '—'
+    ? '-'
     : typeof v === 'string'
       ? v
       : (() => {

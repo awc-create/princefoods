@@ -13,20 +13,20 @@ import type { AboutSettingsDTO } from '@/types/aboutSettings';
 
 export const ABOUT_DEFAULTS: AboutSettingsDTO = {
   hero: {
-    title: 'Your Favourite South Asian Grocery — A Reminder of Home',
+    title: 'Your Favourite South Asian Grocery, A Reminder of Home',
     subtitle: 'Quality, value & nostalgia in every bite',
     imageUrl: '/assets/about.png'
   },
   story: {
     heading: 'Our Story',
     paragraphs: [
-      'Since 2007, Prince Foods has been proudly connecting South Asian communities across England, Scotland, Wales and Ireland with the authentic flavours of home. What started as a small family business importing a few favourites from Kerala has grown into a trusted nationwide grocery brand — loved for our quality, reliability, and unbeatable prices.',
+      'Since 2007, Prince Foods has been proudly connecting South Asian communities across England, Scotland, Wales and Ireland with the authentic flavours of home. What started as a small family business importing a few favourites from Kerala has grown into a trusted nationwide grocery brand, loved for our quality, reliability, and unbeatable prices.',
       'From everyday staples like rice, spices, and pulses to frozen delicacies and snacks, our curated collections make it easy to bring traditional cooking to your modern kitchen. Every item on our shelves is chosen with care to ensure genuine taste, trusted quality, and fair value for every household.'
     ]
   },
   sections: {
     valuesHeading: 'Why Shop with Prince Foods?',
-    ctaHeading: 'Bringing Home Closer — One Meal at a Time.'
+    ctaHeading: 'Bringing Home Closer, One Meal at a Time.'
   },
   stats: [
     { id: 's1', title: '2007', subtitle: 'Year founded' },
@@ -50,7 +50,7 @@ export const ABOUT_DEFAULTS: AboutSettingsDTO = {
       id: 'v3',
       icon: '💰',
       title: 'Everyday Low Prices',
-      text: 'Transparent value — no hidden markups, just fair pricing.'
+      text: 'Transparent value, no hidden markups, just fair pricing.'
     },
     {
       id: 'v4',

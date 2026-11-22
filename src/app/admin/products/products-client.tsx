@@ -136,7 +136,7 @@ export default function ProductsClient() {
       setTotalPages(data.totalPages ?? 1);
     } catch {
       setRows([]);
-      setLoadErr('Network error — could not load products.');
+      setLoadErr('Network error, could not load products.');
     } finally {
       setLoading(false);
     }
@@ -284,7 +284,7 @@ export default function ProductsClient() {
           const ok = await confirm({
             title: `Delete ${count} matching product${count === 1 ? '' : 's'}?`,
             message:
-              'This deletes EVERY product matching your current search/filters — including pages you have not viewed. This cannot be undone.',
+              'This deletes EVERY product matching your current search/filters, including pages you have not viewed. This cannot be undone.',
             confirmLabel: `Delete ${count}`,
             danger: true,
             typeToConfirm: 'DELETE'
@@ -734,7 +734,7 @@ export default function ProductsClient() {
                       </div>
                     </td>
 
-                    <td>{r.sku ?? '—'}</td>
+                    <td>{r.sku ?? '-'}</td>
                     <td>
                       {r.price != null && r.price > 0 ? (
                         `£${r.price.toFixed(2)}`
@@ -752,7 +752,7 @@ export default function ProductsClient() {
                             color: '#b91c1c',
                             border: '1px solid #fecaca'
                           }}
-                          title="No price set — this product is hidden from the shop until it has one"
+                          title="No price set. This product is hidden from the shop until it has one"
                         >
                           No price
                         </span>
@@ -768,7 +768,7 @@ export default function ProductsClient() {
                           <span className={styles.collectionChild}>{child}</span>
                         </span>
                       ) : (
-                        '—'
+                        '-'
                       )}
                     </td>
 

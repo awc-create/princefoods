@@ -46,7 +46,7 @@ export default function ReportProblem({ displayId }: { displayId: string }) {
       );
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
       if (!res.ok || !j.ok) throw new Error(j.error ?? 'Could not submit that just now.');
-      setDone(j.message ?? "Thanks — we've logged this and will be in touch shortly.");
+      setDone(j.message ?? "Thanks, we've logged this and will be in touch shortly.");
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'Could not submit that just now.');
     } finally {

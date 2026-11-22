@@ -62,7 +62,7 @@ export default function WelcomeEmail({
     <Html>
       <Head />
       <Preview>
-        Welcome to Prince Foods —{' '}
+        Welcome to Prince Foods,{' '}
         {verificationCode ? 'Verify your email to finish setup' : 'your account is ready'}
       </Preview>
       <Body style={styles.body}>
