@@ -481,3 +481,20 @@ $ok: #047857;
     animation: none;
   }
 }
+
+/* Live and test triggers sit next to each other on the order page, so they
+   must not look the same: one of them spends money. */
+.triggerLive {
+  border-color: rgba(15, 23, 42, 0.25);
+}
+
+.triggerTest {
+  border-style: dashed;
+  color: #92400e;
+  border-color: #fcd34d;
+  background: #fffbeb;
+
+  &:hover {
+    background: #fef3c7;
+  }
+}

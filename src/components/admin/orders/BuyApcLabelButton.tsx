@@ -726,6 +726,10 @@ export default function BuyApcLabelButton({
     return e;
   }, [delivery, weightInput, goods.valuePounds]);
 
+  /** Price of the chosen service, so the button says what it will cost. */
+  const selectedPrice =
+    serviceOptions.find((o) => o.code === upper(codeInput.trim()))?.price ?? null;
+
   const blocker = validate();
   const canPurchase = !isPending && !blocker && warehouseReady && !purchased;
 
@@ -737,9 +741,12 @@ export default function BuyApcLabelButton({
   ========================= */
   return (
     <>
+      {/* The mode belongs on the button, not just inside the modal. Both
+          triggers sit side by side on the order page, and the live one spends
+          real money: without the tag they are the same button twice. */}
       <button
         type="button"
-        className={css.trigger}
+        className={`${css.trigger} ${mode === 'test' ? css.triggerTest : css.triggerLive}`}
         onClick={() => {
           setOpen(true);
           setMsg(null);
@@ -747,9 +754,16 @@ export default function BuyApcLabelButton({
           setShipmentId(null);
           setServicesError(null);
         }}
-        title={mode === 'test' ? 'Buy APC label (TEST)' : 'Buy APC label (LIVE)'}
+        title={
+          mode === 'test'
+            ? 'Buy an APC label against the TEST API. Nothing is charged.'
+            : 'Buy a real APC label. This charges the APC account.'
+        }
       >
         🚚 Buy APC Label
+        <span className={`${css.envTag} ${mode === 'live' ? css.envTagLive : ''}`}>
+          {mode === 'test' ? 'TEST' : 'LIVE'}
+        </span>
       </button>
 
       {!open ? null : (
@@ -1189,6 +1203,8 @@ export default function BuyApcLabelButton({
               >
                 {purchased
                   ? 'Done. You can close this.'
+                  : mode === 'live' && !blocker && warehouseReady
+                    ? 'This buys a real label and charges the APC account.'
                   : !warehouseReady
                     ? 'Add the collection address to continue.'
                     : (blocker ?? 'Ready to purchase.')}
@@ -1205,7 +1221,14 @@ export default function BuyApcLabelButton({
                     onClick={purchase}
                     disabled={!canPurchase}
                   >
-                    {isPending ? <span className={css.spin}>⏳</span> : 'Purchase label'}
+                    {isPending ? (
+                      <span className={css.spin}>⏳</span>
+                    ) : (
+                      <>
+                        {mode === 'test' ? 'Purchase test label' : 'Purchase label'}
+                        {selectedPrice ? ` · ${selectedPrice}` : ''}
+                      </>
+                    )}
                   </button>
                 )}
               </div>
