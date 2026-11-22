@@ -34,6 +34,17 @@ interface Contact {
 interface Stat {
   conversations: number;
   lastInteraction?: string | null;
+  lastLoginAt?: string | null;
+}
+
+/** A sign-in attempt, successful or not. */
+interface LoginEvent {
+  id: string;
+  success: boolean;
+  method: string;
+  reason?: string | null;
+  ip?: string | null;
+  createdAt: string;
 }
 
 interface Thread {
@@ -60,6 +71,7 @@ export default function CustomerDetailPage() {
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [stats, setStats] = useState<Stat | null>(null);
+  const [logins, setLogins] = useState<LoginEvent[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [ordersNote, setOrdersNote] = useState<string | null>(null);
@@ -82,6 +94,7 @@ export default function CustomerDetailPage() {
 
         setContact((c.contact ?? null) as Contact | null);
         setStats(c.stats ?? null);
+        setLogins(c.loginEvents ?? []);
         setThreads(c.recentThreads ?? []);
         setOrders(o.items ?? []);
         setOrdersNote(o.note ?? null);
@@ -153,6 +166,12 @@ export default function CustomerDetailPage() {
             <li>
               <strong>Last interaction</strong>
               <span>{stats?.lastInteraction ?? '-'}</span>
+            </li>
+            <li>
+              <strong>Last signed in</strong>
+              <span>
+                {stats?.lastLoginAt ? new Date(stats.lastLoginAt).toLocaleString() : 'Never'}
+              </span>
             </li>
             <li>
               <strong>Joined</strong>
@@ -227,6 +246,40 @@ export default function CustomerDetailPage() {
 
         <div className={styles.card}>
           <CustomerOffers customerId={id} />
+        </div>
+        <div className={styles.card}>
+          <h3>Recent sign-ins</h3>
+          {logins.length === 0 ? (
+            <p className={styles.muted}>No sign-in attempts recorded yet.</p>
+          ) : (
+            <ul className={styles.threadList}>
+              {logins.map((l) => (
+                <li key={l.id}>
+                  <div className={styles.threadTop}>
+                    {/* Failures are the ones worth noticing, so only those
+                        are coloured. */}
+                    <span
+                      className={styles.badge}
+                      style={
+                        l.success
+                          ? undefined
+                          : { background: '#fef2f2', color: '#991b1b', borderColor: '#fecaca' }
+                      }
+                    >
+                      {l.success ? 'Signed in' : (l.reason ?? 'Failed')}
+                    </span>
+                    <span className={styles.threadDates}>
+                      {new Date(l.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <p className={styles.muted}>
+                    {l.method}
+                    {l.ip ? ` · ${l.ip}` : ''}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     </div>

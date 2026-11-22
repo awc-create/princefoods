@@ -241,6 +241,47 @@ async function markOrderCaptured(args: {
   if (!alreadyCaptured) {
     await logActivity(orderId, 'PAID', 'Stripe payment captured', context);
 
+    // Per-product sales figures.
+    //
+    // These columns existed and were read by Analytics, but nothing ever
+    // wrote them: the only writer was an `order_line` event on /api/track
+    // that no client sent — and which took the quantity and price from the
+    // browser, so it was forgeable anyway. Counting here, on confirmed
+    // payment, is both authoritative and unforgeable.
+    //
+    // Inside `!alreadyCaptured`, so a Stripe retry cannot double-count.
+    try {
+      const lines = await prisma.orderItem.findMany({
+        where: { orderId },
+        select: { productId: true, quantity: true, lineTotal: true }
+      });
+
+      const day = new Date();
+      const utcDay = new Date(
+        Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate())
+      );
+
+      for (const line of lines) {
+        if (!line.productId) continue;
+        const qty = Math.max(0, Math.trunc(line.quantity ?? 0));
+        const revenue = Math.max(0, Math.trunc(line.lineTotal ?? 0));
+        if (!qty && !revenue) continue;
+
+        await prisma.product.update({
+          where: { id: line.productId },
+          data: { unitsSold: { increment: qty }, revenuePence: { increment: revenue } }
+        });
+        await prisma.productDailyStat.upsert({
+          where: { productId_day: { productId: line.productId, day: utcDay } },
+          update: { unitsSold: { increment: qty }, revenuePence: { increment: revenue } },
+          create: { productId: line.productId, day: utcDay, unitsSold: qty, revenuePence: revenue }
+        });
+      }
+    } catch (e) {
+      // Analytics must never make Stripe retry a captured payment.
+      console.error('[stripe/webhook] product stats update failed', e);
+    }
+
     // The actionable bell: this order is paid and needs packing. Placement
     // raises its own, quieter notification, but a placed order may never be
     // paid — this is the one staff should act on.

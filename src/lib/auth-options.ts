@@ -46,6 +46,51 @@ function throttleOrThrow(email: string, req: unknown) {
   }
 }
 
+/** Pull the caller's IP and user agent out of the NextAuth request object. */
+function requestMeta(req: unknown): { ip: string | null; userAgent: string | null } {
+  const headers =
+    req && typeof req === 'object' && 'headers' in req
+      ? ((req as { headers?: Record<string, string | undefined> }).headers ?? {})
+      : {};
+  const ipCandidates = [headers['x-forwarded-for']?.split(',')[0], headers['x-real-ip']];
+  const ip = ipCandidates.map((v) => v?.trim()).find((v) => !!v) ?? null;
+  return { ip, userAgent: headers['user-agent']?.slice(0, 300) ?? null };
+}
+
+/**
+ * Write a sign-in attempt to the log.
+ *
+ * Never throws and never blocks: an audit row failing to write must not stop
+ * someone signing in, or hand an attacker a way to break login by making the
+ * database unhappy. `reason` is a short code for the admin view and must
+ * never carry a password or token.
+ */
+async function recordLogin(args: {
+  email: string;
+  success: boolean;
+  method: string;
+  reason?: string;
+  userId?: string | null;
+  req?: unknown;
+}) {
+  try {
+    const { ip, userAgent } = requestMeta(args.req);
+    await prisma.loginEvent.create({
+      data: {
+        email: args.email.toLowerCase().slice(0, 254),
+        success: args.success,
+        method: args.method,
+        reason: args.reason ?? null,
+        userId: args.userId ?? null,
+        ip,
+        userAgent
+      }
+    });
+  } catch (e) {
+    console.error('[auth] could not record login event', e);
+  }
+}
+
 async function checkPassword(email: string, password: string) {
   const user = await prisma.user.findUnique({
     where: { email: email.toLowerCase() }
@@ -138,11 +183,21 @@ export const authOptions: NextAuthOptions = {
         const pending = await prisma.verificationToken.findFirst({
           where: { identifier: email, expires: { gt: new Date() } }
         });
-        if (pending) return null;
+        if (pending) {
+          await recordLogin({ email, success: false, method: 'password', reason: 'UNVERIFIED', req });
+          return null;
+        }
 
         const user = await checkPassword(email, password);
-        if (!user) return null;
+        if (!user) {
+          // Failures are logged here, not in `events.signIn`, because that
+          // event only fires on success. This is also the only place with the
+          // request, so it is where the IP comes from.
+          await recordLogin({ email, success: false, method: 'password', reason: 'BAD_CREDENTIALS', req });
+          return null;
+        }
 
+        await recordLogin({ email, success: true, method: 'password', userId: user.id, req });
         return { id: user.id, name: user.name, email: user.email, role: user.role as Role };
       }
     }),
@@ -161,11 +216,20 @@ export const authOptions: NextAuthOptions = {
         throttleOrThrow(email, req);
 
         const user = await checkPassword(email, password);
-        if (!user) return null;
+        if (!user) {
+          await recordLogin({ email, success: false, method: 'admin-password', reason: 'BAD_CREDENTIALS', req });
+          return null;
+        }
 
         const role = (user.role as Role) ?? 'VIEWER';
-        if (role !== 'HEAD' && role !== 'STAFF') return null;
+        if (role !== 'HEAD' && role !== 'STAFF') {
+          // Correct password, wrong role. Worth distinguishing: it means a
+          // real account is being used to try to reach the admin.
+          await recordLogin({ email, success: false, method: 'admin-password', reason: 'NOT_STAFF', userId: user.id, req });
+          return null;
+        }
 
+        await recordLogin({ email, success: true, method: 'admin-password', userId: user.id, req });
         return { id: user.id, name: user.name, email: user.email, role };
       }
     })
@@ -269,6 +333,43 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
     error: '/login'
+  },
+
+  /**
+   * One place to stamp `lastLoginAt`, however the person got in.
+   *
+   * Successes for Google and the email link are also logged here, because
+   * those never pass through a Credentials `authorize`. The credentials
+   * providers log their own success instead: this event carries no request,
+   * so logging them here would lose the IP, and logging in both places would
+   * double-count.
+   */
+  events: {
+    async signIn({ user, account }) {
+      const email = user.email?.toLowerCase().trim();
+      if (!email) return;
+
+      const provider = account?.provider ?? 'unknown';
+      const viaCredentials = provider === 'credentials' || provider === 'admin-credentials';
+
+      try {
+        await prisma.user.update({
+          where: { email },
+          data: { lastLoginAt: new Date() }
+        });
+      } catch (e) {
+        console.error('[auth] could not stamp lastLoginAt', e);
+      }
+
+      if (!viaCredentials) {
+        await recordLogin({
+          email,
+          success: true,
+          method: provider === 'email' ? 'email-link' : provider,
+          userId: user.id ?? null
+        });
+      }
+    }
   },
 
   secret: process.env.NEXTAUTH_SECRET

@@ -47,10 +47,27 @@ export async function GET(_: NextRequest, ctx: unknown) {
       restrictionNote: true,
       deletionReason: true,
       isAnonymized: true,
-      anonymizedAt: true
+      anonymizedAt: true,
+      lastLoginAt: true
     }
   });
   if (!user) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  // Recent sign-in attempts, successes and failures alike. A run of failures
+  // against one account is the signal worth seeing, so they are not filtered.
+  const loginEvents = await prisma.loginEvent.findMany({
+    where: { OR: [{ userId: id }, { email: user.email }] },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+    select: {
+      id: true,
+      success: true,
+      method: true,
+      reason: true,
+      ip: true,
+      createdAt: true
+    }
+  });
 
   // Was ChatThread, which nothing ever created, so this panel was always
   // empty. One query covering both match routes, rather than two that then
@@ -75,7 +92,8 @@ export async function GET(_: NextRequest, ctx: unknown) {
 
   return NextResponse.json({
     contact: user,
-    stats: { conversations, lastInteraction },
+    stats: { conversations, lastInteraction, lastLoginAt: user.lastLoginAt },
+    loginEvents,
     recentThreads: threads.map((t) => ({
       id: t.id,
       ref: t.ref,

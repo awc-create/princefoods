@@ -200,6 +200,10 @@ model User {
   role                          Role                           @default(VIEWER)
   name                          String
   createdAt                     DateTime                       @default(now())
+  /// Last successful sign-in. Answers "is this account still in use?" and
+  /// "they say they can't get in" without digging through server logs.
+  lastLoginAt                   DateTime?
+  loginEvents                   LoginEvent[]
   firstName                     String?
   lastName                      String?
   phoneCountry                  String?
@@ -1549,4 +1553,42 @@ enum ContactThreadStatus {
 enum ContactAuthor {
   CUSTOMER
   STAFF
+}
+
+/// A sign-in attempt, successful or not.
+///
+/// Nothing recorded logins before this: there was no lastLoginAt, no sign-in
+/// hook, and UserAudit only covers admin-initiated account actions. Support
+/// could not answer when someone last got in, and a run of failed attempts
+/// against one account was invisible.
+///
+/// Kept deliberately small. This is a security and support log, not
+/// behavioural tracking: one row per sign-in attempt, no page views, no
+/// browsing. The IP is here because an attempt is meaningless without knowing
+/// where it came from, but it is personal data, so prune this table on a
+/// schedule rather than keeping it forever.
+model LoginEvent {
+  id String @id @default(cuid())
+
+  /// Null when the attempt was for an address with no account: the row still
+  /// matters (it shows someone probing), but there is nobody to link it to.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Always recorded, even when userId is null, so failures are traceable.
+  email   String
+  success Boolean
+  /// password | email-link | google | admin-password
+  method  String
+  /// Why it failed, for the admin view. Never a password or a token.
+  reason  String?
+
+  ip        String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+  @@index([success, createdAt])
 }
