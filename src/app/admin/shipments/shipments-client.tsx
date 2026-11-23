@@ -48,7 +48,7 @@ function pill(status: string) {
     padding: '6px 10px',
     borderRadius: 999,
     border: '1px solid rgba(148,163,184,0.35)',
-    background: 'rgba(2,6,23,0.45)',
+    background: '#fff',
     fontSize: 12,
     fontWeight: 900,
     letterSpacing: 0.2
@@ -60,12 +60,12 @@ function pill(status: string) {
       : s === 'BOOKED'
         ? '#f59e0b'
         : s === 'SHIPPED'
-          ? '#60a5fa'
+          ? '#1d4ed8'
           : s === 'CANCELLED'
             ? '#ef4444'
             : s === 'DELIVERED'
               ? '#a78bfa'
-              : '#a3a3a3';
+              : '#64748b';
 
   return { base, dot: color, label: s ? shipmentStatusLabel(s) : 'Unknown' };
 }
@@ -75,8 +75,8 @@ function inputStyle(): React.CSSProperties {
     padding: '10px 12px',
     borderRadius: 12,
     border: '1px solid rgba(148,163,184,0.35)',
-    background: 'rgba(2,6,23,0.55)',
-    color: '#e5e7eb',
+    background: '#fff',
+    color: '#0f172a',
     outline: 'none'
   };
 }
@@ -96,7 +96,7 @@ function btnStyle(kind: 'neutral' | 'primary' | 'danger', disabled?: boolean): R
     return {
       ...common,
       border: '1px solid rgba(239,68,68,0.35)',
-      background: 'rgba(127,29,29,0.25)',
+      background: '#fef2f2',
       color: '#fee2e2'
     };
   }
@@ -104,15 +104,15 @@ function btnStyle(kind: 'neutral' | 'primary' | 'danger', disabled?: boolean): R
   if (kind === 'primary') {
     return {
       ...common,
-      background: 'rgba(15,23,42,0.8)',
-      color: '#e5e7eb'
+      background: '#f1f5f9',
+      color: '#0f172a'
     };
   }
 
   return {
     ...common,
-    background: 'rgba(2,6,23,0.55)',
-    color: '#e5e7eb'
+    background: '#fff',
+    color: '#0f172a'
   };
 }
 
@@ -325,11 +325,11 @@ export default function ShipmentsClient() {
           padding: 12,
           borderRadius: 18,
           border: '1px solid rgba(148,163,184,0.35)',
-          background: 'rgba(15,23,42,0.6)'
+          background: '#fff'
         }}
       >
         <label style={{ display: 'grid', gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 900, color: '#e5e7eb' }}>Search</span>
+          <span style={{ fontSize: 12, fontWeight: 900, color: '#0f172a' }}>Search</span>
           <input
             value={qInput}
             onChange={(e) => setQInput(e.target.value)}
@@ -339,7 +339,7 @@ export default function ShipmentsClient() {
         </label>
 
         <label style={{ display: 'grid', gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 900, color: '#e5e7eb' }}>Status</span>
+          <span style={{ fontSize: 12, fontWeight: 900, color: '#0f172a' }}>Status</span>
           <select
             value={status}
             onChange={(e) => pushParam('status', e.target.value)}
@@ -356,7 +356,7 @@ export default function ShipmentsClient() {
         </label>
 
         <label style={{ display: 'grid', gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 900, color: '#e5e7eb' }}>Carrier</span>
+          <span style={{ fontSize: 12, fontWeight: 900, color: '#0f172a' }}>Carrier</span>
           <input
             value={carrier}
             onChange={(e) => pushParam('carrier', e.target.value)}
@@ -366,7 +366,7 @@ export default function ShipmentsClient() {
         </label>
 
         <label style={{ display: 'grid', gap: 6 }}>
-          <span style={{ fontSize: 12, fontWeight: 900, color: '#e5e7eb' }}>Has label</span>
+          <span style={{ fontSize: 12, fontWeight: 900, color: '#0f172a' }}>Has label</span>
           <select
             value={hasLabel}
             onChange={(e) => pushParam('hasLabel', e.target.value)}
@@ -389,7 +389,7 @@ export default function ShipmentsClient() {
             padding: 12,
             borderRadius: 16,
             border: '1px solid rgba(239,68,68,0.35)',
-            background: 'rgba(127,29,29,0.25)',
+            background: '#fef2f2',
             color: '#fecaca',
             fontWeight: 850
           }}
@@ -403,7 +403,7 @@ export default function ShipmentsClient() {
         style={{
           borderRadius: 20,
           border: '1px solid rgba(148,163,184,0.35)',
-          background: 'rgba(15,23,42,0.6)',
+          background: '#fff',
           overflow: 'hidden'
         }}
       >
@@ -415,7 +415,7 @@ export default function ShipmentsClient() {
             borderBottom: '1px solid rgba(148,163,184,0.2)',
             fontSize: 12,
             fontWeight: 950,
-            color: '#e5e7eb'
+            color: '#0f172a'
           }}
         >
           <div>Status</div>
@@ -426,9 +426,9 @@ export default function ShipmentsClient() {
         </div>
 
         {loading || isPending ? (
-          <div style={{ padding: 14, color: '#cbd5e1' }}>Loading shipments…</div>
+          <div style={{ padding: 14, color: '#64748b' }}>Loading shipments…</div>
         ) : rows.length === 0 ? (
-          <div style={{ padding: 14, color: '#cbd5e1' }}>No shipments found.</div>
+          <div style={{ padding: 14, color: '#64748b' }}>No shipments found.</div>
         ) : (
           rows.map((s, idx) => {
             const p = pill(s.status);
@@ -451,7 +451,7 @@ export default function ShipmentsClient() {
                   padding: '12px 14px',
                   borderTop: idx === 0 ? undefined : '1px solid rgba(148,163,184,0.12)',
                   alignItems: 'center',
-                  color: '#e5e7eb'
+                  color: '#0f172a'
                 }}
               >
                 <div>
@@ -466,7 +466,7 @@ export default function ShipmentsClient() {
                     {s.orderId ? (
                       <Link
                         href={`/admin/orders/${s.orderId}`}
-                        style={{ color: '#93c5fd', textDecoration: 'none' }}
+                        style={{ color: '#1d4ed8', textDecoration: 'none' }}
                         title="Open order"
                       >
                         {s.order?.displayId ?? s.orderId.slice(0, 8)} →
@@ -475,14 +475,14 @@ export default function ShipmentsClient() {
                       '-'
                     )}
                   </div>
-                  <div style={{ fontSize: 12, color: '#94a3b8' }}>
+                  <div style={{ fontSize: 12, color: '#64748b' }}>
                     {s.order?.contactEmail ?? '-'}
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gap: 2 }}>
                   <div style={{ fontWeight: 900 }}>{s.carrier}</div>
-                  <div style={{ fontSize: 12, color: '#cbd5e1' }}>
+                  <div style={{ fontSize: 12, color: '#64748b' }}>
                     {wb}
                     {s.trackingUrl ? (
                       <>
@@ -492,7 +492,7 @@ export default function ShipmentsClient() {
                           href={s.trackingUrl}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ color: '#93c5fd', fontWeight: 800 }}
+                          style={{ color: '#1d4ed8', fontWeight: 800 }}
                         >
                           tracking
                         </a>
@@ -501,7 +501,7 @@ export default function ShipmentsClient() {
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12, color: '#cbd5e1' }}>
+                <div style={{ fontSize: 12, color: '#64748b' }}>
                   {s.createdAt ? new Date(s.createdAt).toLocaleString() : '-'}
                 </div>
 
@@ -551,7 +551,7 @@ export default function ShipmentsClient() {
         )}
       </div>
 
-      <p style={{ margin: 0, color: '#94a3b8', fontSize: 12, fontWeight: 650 }}>
+      <p style={{ margin: 0, color: '#64748b', fontSize: 12, fontWeight: 650 }}>
         Tip: “Retry label” only works when no label has been saved yet. “Email tracking” tells the customer their parcel is on its way.
       </p>
     </div>

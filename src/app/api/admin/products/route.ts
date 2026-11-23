@@ -113,6 +113,11 @@ export async function GET(req: NextRequest) {
           price: true,
           productImageUrl: true,
 
+          // The admin list shows SKU and sorts by age; neither was selected,
+          // so both columns were blank there.
+          sku: true,
+          createdAt: true,
+
           // ✅ offer fields (needed for pills + UI)
           ribbon: true,
           discountMode: true,
@@ -155,7 +160,15 @@ export async function GET(req: NextRequest) {
 
     const products = rows.map((r) => ({
       id: r.id,
+
+      // `title` and `imageUrl` are what the storefront reads. The admin list
+      // reads `name`, `sku` and `productImageUrl`, so both shapes are sent:
+      // renaming either one would break the other consumer.
       title: r.name,
+      name: r.name,
+      sku: r.sku ?? null,
+      productImageUrl: r.productImageUrl ?? null,
+      createdAt: r.createdAt,
       description: r.description ?? undefined,
       price: r.price ?? 0,
 

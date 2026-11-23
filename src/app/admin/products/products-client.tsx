@@ -133,8 +133,11 @@ export default function ProductsClient() {
         setLoadErr(`Failed to load products (${res.status}).`);
         return;
       }
-      setRows(data.items ?? []);
-      setTotalPages(data.totalPages ?? 1);
+      // The API returns `products` and `pageCount`. This read `items` and
+      // `totalPages`, which are not keys it has ever sent, so the list showed
+      // "No products found" with hundreds of products in the catalogue.
+      setRows(data.products ?? []);
+      setTotalPages(data.pageCount ?? 1);
     } catch {
       setRows([]);
       setLoadErr('Network error, could not load products.');
