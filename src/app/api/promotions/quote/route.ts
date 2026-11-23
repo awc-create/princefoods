@@ -1,4 +1,6 @@
 // src/app/api/shipping/quote/route.ts
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { quoteShipping } from '@/lib/shipping';
 import { NextResponse } from 'next/server';
 import { safeErrorMessage } from '@/lib/safe-error';
@@ -10,6 +12,12 @@ function bad(error: string, status = 400) {
 }
 
 export async function POST(req: Request) {
+  // Tight: this tells the caller whether a discount code is valid, so without a
+  // limit it is a code-guessing oracle.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`promo-quote:${__ip}`, { limit: 20, windowSecs: 300 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   try {
     const body = (await req.json()) as {
       country?: string;

@@ -10,6 +10,8 @@
  * Public on purpose: it exposes nothing a shopper can't already see on the
  * product page. Capped so it can't be used to dump the catalogue.
  */
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { prisma } from '@/lib/prisma';
 import { isPurchasable } from '@/lib/stock';
 import { NextResponse } from 'next/server';
@@ -20,6 +22,11 @@ export const dynamic = 'force-dynamic';
 const MAX_IDS = 100;
 
 export async function POST(req: Request) {
+  // Used by the basket re-sync. A limit stops it being used to scrape pricing.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`product-prices:${__ip}`, { limit: 30, windowSecs: 60 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   try {
     const body = (await req.json().catch(() => ({}))) as { ids?: unknown };
 

@@ -42,10 +42,10 @@ export default function SetupPush() {
         await fetch('/api/push/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subscription: sub,
-            adminEmail: 'admin@princefoods.com'
-          })
+          // No adminEmail: the server takes it from the session. It used to
+          // be sent from here as a hardcoded address, which meant the client
+          // decided whose notifications a device would receive.
+          body: JSON.stringify({ subscription: sub })
         }).catch(() => {});
       } catch {
         // swallow errors in prod/dev

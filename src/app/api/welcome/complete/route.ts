@@ -1,3 +1,5 @@
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
@@ -5,6 +7,11 @@ import { parsePhoneNumber } from 'libphonenumber-js';
 import type { CountryCode } from 'libphonenumber-js';
 
 export async function POST(req: Request) {
+  // Part of account setup, so it is treated like the other auth endpoints.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`welcome-complete:${__ip}`, { limit: 10, windowSecs: 900 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   const { token, firstName, lastName, phone, country = 'GB', password } = (await req.json()) as {
     token: string;
     firstName?: string;

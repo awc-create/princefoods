@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/require-admin';
 import type { Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -17,6 +18,12 @@ function toCsv(rows: Array<Record<string, unknown>>) {
 }
 
 export async function GET(req: NextRequest) {
+  // This had no authentication at all: a plain GET returned every customer as
+  // a CSV — names, emails, the lot — to anyone who knew the URL. It sits
+  // outside /api/admin, which is how it escaped the route guard.
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
   const { searchParams } = new URL(req.url);
   const format = (searchParams.get('format') ?? 'csv').toLowerCase(); // csv | json
   const status = searchParams.get('status'); // active|restricted|anonymized|all

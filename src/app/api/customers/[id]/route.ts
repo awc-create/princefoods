@@ -2,6 +2,7 @@
 import { logUserAudit } from '@/lib/audit';
 import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/require-admin';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -29,6 +30,13 @@ function needRole(allowed: Role[], role: Role | null) {
 }
 
 export async function GET(_: NextRequest, ctx: unknown) {
+  // Also unauthenticated until now, and this one returns a single customer in
+  // full: email, phone, order history, promotions, contact threads and recent
+  // sign-ins — which include IP addresses. The PATCH and DELETE on this route
+  // were role-checked; the read was not.
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
   const { id } = await getParams<{ id: string }>(ctx);
 
   const user = await prisma.user.findUnique({

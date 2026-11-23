@@ -82,7 +82,19 @@ export async function POST(req: Request) {
   if (!limit.allowed) return tooManyRequests(limit);
 
   try {
-    const body = (await req.json()) as { question?: string; email?: string; name?: string };
+    const body = (await req.json()) as {
+      question?: string;
+      email?: string;
+      name?: string;
+      /** Honeypot. A real person never sees this field. */
+      company?: string;
+    };
+
+    // Same trick the contact form uses. Accept it so a bot learns nothing
+    // from the response, but store nothing.
+    if (body?.company?.trim()) {
+      return NextResponse.json({ ok: true, willReply: false });
+    }
     const q = body?.question?.trim().slice(0, MAX_QUESTION_LEN);
     if (!q) return NextResponse.json({ ok: false, error: 'EMPTY' }, { status: 400 });
 

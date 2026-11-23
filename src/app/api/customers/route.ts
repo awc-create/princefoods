@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/require-admin';
 import type { Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -23,6 +24,14 @@ interface LatestThread {
 }
 
 export async function GET(req: NextRequest) {
+  // This had no authentication of any kind. It returns the whole customer
+  // list — names, email addresses, order counts, last activity — a hundred at
+  // a time, to anyone who asked. It sits under /api/customers rather than
+  // /api/admin, so the prebuild guard that checks every admin route never
+  // covered it.
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get('search') ?? '').trim();
   const page = Math.max(1, Number(searchParams.get('page') ?? '1'));

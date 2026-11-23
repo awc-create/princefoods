@@ -102,3 +102,17 @@ export const magicLinkLimiter = (ip: string) =>
 
 /** Offer/badge API — 60 per min per IP (frontend polls this) */
 export const offerLimiter = (ip: string) => rateLimit(`offer:${ip}`, { limit: 60, windowSecs: 60 });
+
+/**
+ * Sign-in code verification attempts.
+ *
+ * This guards the whole passwordless sign-in path. A six-digit code is only
+ * 900,000 possibilities, so without a limit an attacker who knows an address
+ * can request a code and then guess it — the code stays valid for its full
+ * window however many times it is tried.
+ *
+ * Limited per email AND per IP: per-email alone lets one attacker work
+ * through many accounts, per-IP alone is defeated by rotating addresses.
+ */
+export const verifyCodeAttemptLimiter = (identifier: string) =>
+  rateLimit(`verify-code:${identifier}`, { limit: 8, windowSecs: 900 });

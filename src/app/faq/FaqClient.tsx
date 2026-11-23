@@ -133,13 +133,14 @@ export default function FaqClient({
 
     const email = String(fd.get('email') ?? '').trim();
     const name = String(fd.get('name') ?? '').trim();
+    const company = String(fd.get('company') ?? '').trim();
 
     setAsk({ state: 'sending', message: '' });
     try {
       const res = await fetch('/api/faq/question', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, email, name })
+        body: JSON.stringify({ question, email, name, company })
       });
 
       // fetch() does NOT throw on 4xx/5xx — without this check a rejected or
@@ -331,6 +332,13 @@ export default function FaqClient({
               <>Ask us anything. Add your email if you’d like a reply.</>
             )}
           </p>
+
+          {/* Honeypot: positioned off-screen rather than display:none, which
+              some bots skip, and kept out of tab order and screen readers. */}
+          <div className={styles.hp} aria-hidden>
+            <label htmlFor="faq-company">Company</label>
+            <input id="faq-company" name="company" tabIndex={-1} autoComplete="off" />
+          </div>
 
           <div className={styles.askRow}>
             <input

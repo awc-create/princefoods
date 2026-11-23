@@ -1,4 +1,6 @@
 // src/app/api/checkout/create-session/route.ts
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { prisma } from '@/lib/prisma';
 import { siteUrl } from '@/lib/site-url';
 import { NextRequest, NextResponse } from 'next/server';
@@ -7,6 +9,12 @@ import Stripe from 'stripe';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  // Each call creates a Stripe Checkout session. Unlimited, it is a way to run
+  // up API usage and litter the Stripe dashboard.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`create-session:${__ip}`, { limit: 10, windowSecs: 600 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   try {
     const { orderId } = (await req.json()) as { orderId: string };
     if (!orderId) return NextResponse.json({ error: 'Missing orderId' }, { status: 400 });

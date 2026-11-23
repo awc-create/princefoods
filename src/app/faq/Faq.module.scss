@@ -535,3 +535,13 @@ $item-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
   background: rgba(255, 255, 255, 0.03);
   line-height: 1.5;
 }
+
+/* Honeypot. Off-screen rather than display:none: some bots ignore hidden
+   fields, and a field they fill in is how we spot them. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

@@ -9,6 +9,21 @@ export const dynamic = 'force-dynamic';
 
 type ApcEnv = 'training' | 'live';
 
+const CRON_SECRET = process.env.CRON_SECRET ?? '';
+
+/**
+ * Same check as the other cron route.
+ *
+ * This endpoint had none at all: anyone who knew the URL could trigger a run
+ * that makes up to 50 live APC calls, 8 at a time, as often as they liked.
+ * Fails closed when CRON_SECRET is unset, so a missing variable cannot leave
+ * it open.
+ */
+function isAuthorized(req: NextRequest): boolean {
+  if (!CRON_SECRET) return false;
+  return (req.headers.get('x-cron-secret') ?? '') === CRON_SECRET;
+}
+
 const DEFAULT_LIMIT = 50; // max shipments per run
 const DEFAULT_OLDER_THAN_MIN = 180; // only recheck if not updated for 3h
 const CONCURRENCY = 8; // tune: 5–10 safe
@@ -119,6 +134,10 @@ async function promisePool<T, R>(
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   const url = new URL(req.url);
 
   const limit = Math.max(1, Math.min(DEFAULT_LIMIT, Number(url.searchParams.get('limit') ?? '50')));

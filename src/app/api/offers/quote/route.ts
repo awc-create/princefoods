@@ -1,4 +1,6 @@
 // src/app/api/offers/quote/route.ts
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { evaluateOffers, type CartLine as EngineLine } from '@/lib/offers-engine';
 import { getOffers } from '@/lib/offers-store';
 import { prisma } from '@/lib/prisma';
@@ -91,6 +93,12 @@ function makeEngineLine(input: {
 }
 
 export async function POST(req: Request) {
+  // Recalculated on every cart change, so the limit is generous; it exists to
+  // stop a loop hammering the offers engine and the database.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`offers-quote:${__ip}`, { limit: 60, windowSecs: 60 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   try {
     const body = (await req.json().catch(() => null)) as unknown;
     if (!body || typeof body !== 'object') return bad('BAD_REQUEST');

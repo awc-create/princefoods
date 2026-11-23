@@ -1,6 +1,8 @@
 // src/app/api/shipping/quote/route.ts (FULL)
 // ✅ remove express: accept anything but force STANDARD
 
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { quoteShipping } from '@/lib/shipping';
 import { NextResponse } from 'next/server';
 import { safeErrorMessage } from '@/lib/safe-error';
@@ -12,6 +14,11 @@ function bad(error: string, status = 400) {
 }
 
 export async function POST(req: Request) {
+  // Hits the rate tables on every quote; a loop here is pure database load.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`shipping-quote:${__ip}`, { limit: 30, windowSecs: 60 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   try {
     const body = (await req.json()) as {
       country?: string;

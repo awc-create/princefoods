@@ -7,7 +7,14 @@ export const VERIFY_WINDOW_MIN = Number(process.env.VERIFY_WINDOW_MIN ?? 15);
 export const RESEND_COOLDOWN_SEC = Number(process.env.VERIFY_RESEND_COOLDOWN_SEC ?? 60);
 
 const genTokenRaw = () => crypto.randomBytes(TOKEN_BYTES).toString('base64url');
-const genCode = () => String(Math.floor(100000 + Math.random() * 900000));
+/**
+ * Six-digit sign-in code.
+ *
+ * `crypto.randomInt`, not `Math.random()`: Math.random is not a
+ * cryptographically secure generator, and this code is a credential — it is
+ * the whole of the passwordless sign-in path.
+ */
+const genCode = () => String(crypto.randomInt(100000, 1000000));
 
 // Your legacy prefixes (safe to keep for your own endpoints)
 const LINK_PREFIX = 'L:';

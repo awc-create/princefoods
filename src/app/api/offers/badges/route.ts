@@ -1,4 +1,6 @@
 // src/app/api/offers/badges/route.ts
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp, tooManyRequests } from '@/lib/rate-limit-response';
 import { getOffers } from '@/lib/offers-store';
 import { prisma } from '@/lib/prisma';
 import type {
@@ -191,6 +193,12 @@ function dealValuePence(meta: DealMeta, productPriceGBP: number): number {
 }
 
 export async function POST(req: Request) {
+  // Called while browsing, so generous; a limit stops bulk enumeration of the
+  // whole catalogue through it.
+  const __ip = getClientIp(req);
+  const __limit = rateLimit(`offers-badges:${__ip}`, { limit: 60, windowSecs: 60 });
+  if (!__limit.allowed) return tooManyRequests(__limit);
+
   const body = (await req.json().catch(() => null)) as unknown;
 
   const productIds =

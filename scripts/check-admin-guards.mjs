@@ -14,12 +14,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ADMIN_API = path.join(process.cwd(), 'src', 'app', 'api', 'admin');
+const API_ROOT = path.join(process.cwd(), 'src', 'app', 'api');
+const ADMIN_API = path.join(API_ROOT, 'admin');
+
+/**
+ * Staff-only routes that do NOT live under /api/admin.
+ *
+ * The check used to walk /api/admin only, which is exactly how
+ * /api/customers shipped with no authentication at all: it returned the whole
+ * customer list, and a single customer in full, to anyone who asked. Routes
+ * that serve the admin UI are listed here so their location cannot hide them.
+ */
+const EXTRA_ADMIN_DIRS = [path.join(API_ROOT, 'customers')];
 
 /** Routes that legitimately authorise by something other than a session. */
 const ALLOWLIST = new Map([
   ['cron/expire-unpaid-orders/route.ts', 'authorised by CRON_SECRET'],
-  ['staff/do-reset/route.ts', 'the single-use reset token IS the credential']
+  ['staff/do-reset/route.ts', 'the single-use reset token IS the credential'],
+  [
+    'customers/[id]/route.ts',
+    'authorises with its own needRole() helper: HEAD+STAFF to edit, HEAD to delete'
+  ]
 ]);
 
 const HANDLER_RE = /export\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE)\s*\(/g;
@@ -35,12 +50,12 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = walk(ADMIN_API);
+const files = [...walk(ADMIN_API), ...EXTRA_ADMIN_DIRS.flatMap((d) => walk(d))];
 const unguarded = [];
 const viewerWritable = [];
 
 for (const file of files) {
-  const rel = path.relative(ADMIN_API, file).split(path.sep).join('/');
+  const rel = path.relative(API_ROOT, file).split(path.sep).join('/').replace(/^admin\//, '');
   if (ALLOWLIST.has(rel)) continue;
 
   const src = fs.readFileSync(file, 'utf8');
@@ -85,7 +100,7 @@ let failed = false;
 if (unguarded.length) {
   failed = true;
   console.error(`\n❌ ${unguarded.length} admin route(s) have NO authorisation:\n`);
-  for (const r of unguarded) console.error(`   /api/admin/${r}`);
+  for (const r of unguarded) console.error(`   /api/${r.startsWith('customers/') ? '' : 'admin/'}${r}`);
   console.error('\n   Add to each handler:');
   console.error("     const guard = await requireAdmin({ write: true });");
   console.error('     if (!guard.ok) return guard.response;\n');
@@ -94,7 +109,7 @@ if (unguarded.length) {
 if (viewerWritable.length) {
   failed = true;
   console.error(`\n❌ ${viewerWritable.length} route(s) allow writes without blocking VIEWER:\n`);
-  for (const r of viewerWritable) console.error(`   /api/admin/${r}`);
+  for (const r of viewerWritable) console.error(`   /api/${r.startsWith('customers/') ? '' : 'admin/'}${r}`);
   console.error("\n   Pass { write: true } to requireAdmin() in those handlers.\n");
 }
 
