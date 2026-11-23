@@ -5,10 +5,16 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './AccountMenu.module.scss';
 
+/**
+ * Keep in step with ALL_TABS in src/app/account/AccountClient.tsx. These are
+ * two separate lists of the same thing: Messages was added to the account page
+ * but not here, so the tab existed and nothing linked to it.
+ */
 const items = [
   { href: '/account?tab=overview', label: 'Overview' },
   { href: '/account?tab=profile', label: 'Profile' },
   { href: '/account?tab=orders', label: 'Orders' },
+  { href: '/account?tab=messages', label: 'Messages' },
   { href: '/account?tab=addresses', label: 'Addresses' },
   { href: '/account?tab=security', label: 'Security' }
 ] as const;

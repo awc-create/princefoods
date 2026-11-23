@@ -140,6 +140,28 @@ function InboxRow({
 
   const canReply = Boolean(q.askerEmail) || q.hasAccount;
 
+  /** Irreversible, so it asks first. */
+  async function destroy() {
+    if (!window.confirm('Delete this question permanently? This cannot be undone.')) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/admin/site/faq/answer?id=${encodeURIComponent(q.id)}`, {
+        method: 'DELETE'
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setResult({ kind: 'err', text: json.error ?? 'Could not delete that.' });
+        return;
+      }
+      await onChanged();
+    } catch {
+      setResult({ kind: 'err', text: 'Couldn’t reach the server. Please try again.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function send(payload: Record<string, unknown>) {
     setBusy(true);
     setResult(null);
@@ -312,8 +334,19 @@ function InboxRow({
               className={styles.ghost}
               disabled={busy}
               onClick={() => void send({ dismiss: true })}
+              title="Keeps the question so it isn't triaged again"
             >
               Dismiss
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.ghost} ${styles.ghostDanger}`}
+              disabled={busy}
+              onClick={() => void destroy()}
+              title="Removes it permanently. Use for spam or test submissions."
+            >
+              Delete
             </button>
           </div>
 

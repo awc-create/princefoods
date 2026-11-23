@@ -179,6 +179,29 @@ function Row({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ kind: 'ok' | 'warn' | 'err'; text: string } | null>(null);
 
+  /** Irreversible, and takes the messages with it, so it asks first. */
+  async function destroy() {
+    if (!window.confirm('Delete this message and its replies permanently? This cannot be undone.'))
+      return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/admin/messages?id=${encodeURIComponent(t.id)}`, {
+        method: 'DELETE'
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setResult({ kind: 'err', text: json.error ?? 'Could not delete that.' });
+        return;
+      }
+      await onChanged();
+    } catch {
+      setResult({ kind: 'err', text: 'Couldn’t reach the server. Please try again.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function send(payload: Record<string, unknown>) {
     setBusy(true);
     setResult(null);
@@ -309,10 +332,21 @@ function Row({
                 className={styles.ghost}
                 disabled={busy}
                 onClick={() => void send({ close: true })}
+                title="Marks it dealt with, keeping the conversation"
               >
                 Close
               </button>
             )}
+
+            <button
+              type="button"
+              className={`${styles.ghost} ${styles.ghostDanger}`}
+              disabled={busy}
+              onClick={() => void destroy()}
+              title="Removes it permanently. Use for spam or test submissions."
+            >
+              Delete
+            </button>
           </div>
         </div>
       )}

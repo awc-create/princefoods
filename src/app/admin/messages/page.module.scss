@@ -429,3 +429,14 @@
   background: #f3f4f6;
   color: #6b7280;
 }
+
+/* Closing is the normal end for a real thread; Delete is for spam and tests. */
+.ghostDanger {
+  color: #b91c1c;
+  border-color: #fecaca;
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    color: #991b1b;
+  }
+}

@@ -726,6 +726,14 @@ export default function BuyApcLabelButton({
     return e;
   }, [delivery, weightInput, goods.valuePounds]);
 
+  /**
+   * APC does not always return TotalCost — the TEST API returns none at all.
+   * When that happens the price column is simply blank, which reads as "free"
+   * rather than "unknown", and sorting cheapest-first silently does nothing.
+   * Say so once instead.
+   */
+  const noPrices = services.length > 0 && serviceOptions.every((o) => !o.price);
+
   /** Price of the chosen service, so the button says what it will cost. */
   const selectedPrice =
     serviceOptions.find((o) => o.code === upper(codeInput.trim()))?.price ?? null;
@@ -903,6 +911,14 @@ export default function BuyApcLabelButton({
                     {warehouseReady
                       ? 'No services returned for this route, weight and date. Try a different collection date, or type a code under Advanced.'
                       : 'Add the collection address above to see prices.'}
+                  </p>
+                )}
+
+                {noPrices && (
+                  <p className={css.hint}>
+                    APC didn’t return prices for these services
+                    {mode === 'test' ? ' (the test API usually doesn’t)' : ''}, so the cost is
+                    not shown. Transit times are still accurate.
                   </p>
                 )}
 

@@ -419,7 +419,7 @@ export default function OrdersClient() {
                   <th style={th}>Payment</th>
                   <th style={th}>Total</th>
                   <th style={th}>Placed</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Actions</th>
+                  <th style={thActions}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -479,7 +479,7 @@ export default function OrdersClient() {
                         hour12: false
                       })}
                     </td>
-                    <td style={{ ...td, textAlign: 'right' }}>
+                    <td style={{ ...td, ...tdActions }}>
                       <MiniActionsMenu order={order} onDone={refresh} />
                       <span style={{ marginLeft: 8 }}>
                         <Link
@@ -698,6 +698,34 @@ const th: React.CSSProperties = {
   padding: '8px 10px',
   borderBottom: '1px solid #d1d5db',
   whiteSpace: 'nowrap'
+};
+
+/**
+ * The actions column is pinned to the right edge.
+ *
+ * This table is wider than the content area even on a 1440px screen, so the
+ * column holding "Buy APC Label" and the row menu scrolled out of sight and
+ * staff had to drag sideways to reach the only buttons in the row. Pinning it
+ * keeps those controls visible at any width; the rest of the table still
+ * scrolls underneath.
+ */
+const thActions: React.CSSProperties = {
+  ...th,
+  textAlign: 'right',
+  position: 'sticky',
+  right: 0,
+  zIndex: 2,
+  background: '#fff',
+  boxShadow: 'inset 1px 0 0 #e5e7eb'
+};
+
+const tdActions: React.CSSProperties = {
+  textAlign: 'right',
+  position: 'sticky',
+  right: 0,
+  zIndex: 1,
+  background: '#fff',
+  boxShadow: 'inset 1px 0 0 #e5e7eb'
 };
 
 const td: React.CSSProperties = {

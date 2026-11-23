@@ -134,3 +134,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: message, code }, { status: 500 });
   }
 }
+
+/**
+ * Permanently remove a contact thread and its messages.
+ *
+ * For spam and test submissions. Closing a thread is the normal way to finish
+ * with a real one; this is irreversible, and the messages go with it via the
+ * cascade on ContactMessage.
+ */
+export async function DELETE(req: Request) {
+  const guard = await requireAdmin({ write: true });
+  if (!guard.ok) return guard.response;
+
+  try {
+    const id = new URL(req.url).searchParams.get('id')?.trim();
+    if (!id) {
+      return NextResponse.json({ ok: false, error: 'Missing thread id.' }, { status: 400 });
+    }
+
+    const { count } = await prisma.contactThread.deleteMany({ where: { id } });
+    return NextResponse.json({ ok: true, deleted: count }, { headers: noStore });
+  } catch (e) {
+    const { message, code } = safeError(
+      e,
+      'DELETE /api/admin/messages',
+      'Could not delete that message. Please try again.'
+    );
+    return NextResponse.json({ ok: false, error: message, code }, { status: 500 });
+  }
+}

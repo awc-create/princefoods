@@ -153,3 +153,38 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: message, code }, { status });
   }
 }
+
+/**
+ * Permanently remove a submitted question.
+ *
+ * Distinct from dismissing: dismiss keeps the row so the same question is not
+ * triaged twice, which is what you want for a real question you chose not to
+ * answer. Delete is for rows that should never have existed — spam, or test
+ * submissions — and is irreversible, so the UI confirms first.
+ *
+ * Deleting does NOT touch any FAQ already published from it: that entry is now
+ * page content in its own right, and is removed from the FAQ editor instead.
+ */
+export async function DELETE(req: Request) {
+  const guard = await requireAdmin({ write: true });
+  if (!guard.ok) return guard.response;
+
+  try {
+    const id = new URL(req.url).searchParams.get('id')?.trim();
+    if (!id) {
+      return NextResponse.json({ ok: false, error: 'Missing question id.' }, { status: 400 });
+    }
+
+    // deleteMany rather than delete: a row already gone is not an error worth
+    // showing someone who just clicked Delete.
+    const { count } = await prisma.faqQuestion.deleteMany({ where: { id } });
+    return NextResponse.json({ ok: true, deleted: count });
+  } catch (e) {
+    const { message, code } = safeError(
+      e,
+      'DELETE /api/admin/site/faq/answer',
+      'Could not delete that question. Please try again.'
+    );
+    return NextResponse.json({ ok: false, error: message, code }, { status: 500 });
+  }
+}
