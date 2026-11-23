@@ -1,5 +1,6 @@
 // src/app/contact/page.tsx
 import ContactOffices from '@/components/contact/ContactOffice';
+import { getContactSettings } from '@/lib/contact-defaults';
 import { Suspense } from 'react';
 import ContactClient from './ContactClient';
 
@@ -12,15 +13,17 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getContactSettings();
+
   return (
     <>
       <Suspense fallback={null}>
-        <ContactClient />
+        <ContactClient settings={settings} />
       </Suspense>
 
       <Suspense fallback={null}>
-        <ContactOffices />
+        <ContactOffices heading={settings.officesHeading} offices={settings.offices} />
       </Suspense>
     </>
   );

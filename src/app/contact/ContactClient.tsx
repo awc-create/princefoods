@@ -1,5 +1,6 @@
 'use client';
 
+import type { ContactSettingsDTO } from '@/types/contactSettings';
 import { useEffect, useState } from 'react';
 import styles from './Contact.module.scss';
 
@@ -13,7 +14,15 @@ interface FormState {
   company?: string; // honeypot
 }
 
-export default function ContactClient() {
+export default function ContactClient({
+  settings
+}: {
+  settings: ContactSettingsDTO;
+}) {
+  // Every string below used to be hardcoded here, including the support
+  // address in five places. It comes from the Contact page editor now.
+  const supportEmail = settings.supportEmail;
+  const [introBefore, introAfter] = settings.intro.split('{hours}');
   const [form, setForm] = useState<FormState>({
     name: '',
     email: '',
@@ -68,9 +77,9 @@ export default function ContactClient() {
       if (!res.ok) {
         setErr(
           res.status === 429
-            ? 'You’ve sent a few messages already. Please try again shortly, or email support@prince-foods.com.'
+            ? `You’ve sent a few messages already. Please try again shortly, or email ${supportEmail}.`
             : (data.error ??
-              'Something went wrong. Please try again or email support@prince-foods.com.')
+              `Something went wrong. Please try again or email ${supportEmail}.`)
         );
         return;
       }
@@ -83,7 +92,7 @@ export default function ContactClient() {
 
       resetForm();
     } catch {
-      setErr('Something went wrong. Please try again or email support@prince-foods.com.');
+      setErr(`Something went wrong. Please try again or email ${supportEmail}.`);
     } finally {
       setLoading(false);
     }
@@ -103,7 +112,7 @@ export default function ContactClient() {
 
   function copyEmail() {
     try {
-      navigator.clipboard.writeText('support@prince-foods.com');
+      navigator.clipboard.writeText(supportEmail);
       setCopied(true);
     } catch {
       // ignore clipboard errors
@@ -121,11 +130,12 @@ export default function ContactClient() {
       <div className={styles.inner}>
         {/* LEFT SIDE */}
         <div className={styles.left}>
-          <h1 id="contact-heading">We’re here to help</h1>
+          <h1 id="contact-heading">{settings.heading}</h1>
 
           <p className={styles.sub}>
-            Questions about orders, products, or wholesale? Our team usually replies within{' '}
-            <strong>24–48 hours</strong>.
+            {introBefore}
+            {introAfter !== undefined && <strong>{settings.replyTime}</strong>}
+            {introAfter}
           </p>
 
           {/* Email chip */}
@@ -139,8 +149,8 @@ export default function ContactClient() {
               ✉️
             </button>
 
-            <a className={styles.emailLink} href="mailto:support@prince-foods.com">
-              support@prince-foods.com
+            <a className={styles.emailLink} href={`mailto:${supportEmail}`}>
+              {supportEmail}
             </a>
 
             <span aria-live="polite" className={styles.copyToast} data-show={copied ? '1' : '0'}>
@@ -149,21 +159,17 @@ export default function ContactClient() {
           </div>
 
           <div className={styles.badges} aria-hidden>
-            <span>UK-based</span>
-            <span>Since 2007</span>
-            <span>Secure &amp; private</span>
+            {settings.badges.map((b) => (
+              <span key={b.id}>{b.label}</span>
+            ))}
           </div>
 
           <nav className={styles.quickLinks} aria-label="Quick answers">
-            {/* These used #orders / #frozen anchors that nothing on the FAQ
-                page ever defined, FAQ entries are admin-managed, so no fixed
-                anchor id can be guaranteed. They now pre-fill the FAQ search
-                instead, which works against whatever Jacob has published.
-                "Wholesale" was removed: it linked to /wholesale, which has
-                never existed here. Restore it pointing at the B2B site once
-                that has a public address. */}
-            <a href="/faq?q=order">Where is my order?</a>
-            <a href="/faq?q=frozen">Frozen items</a>
+            {settings.quickLinks.map((l) => (
+              <a key={l.id} href={l.href}>
+                {l.label}
+              </a>
+            ))}
           </nav>
         </div>
 

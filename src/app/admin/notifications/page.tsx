@@ -42,7 +42,8 @@ const KIND_META: Record<string, { icon: string; label: string; color: string }> 
   home_revert: { icon: '↩️', label: 'Home Page Reverted', color: '#6b7280' },
   about_update: { icon: '📄', label: 'About Page Updated', color: '#6b7280' },
   about_revert: { icon: '↩️', label: 'About Page Reverted', color: '#6b7280' },
-  faq_update: { icon: '❓', label: 'FAQ Updated', color: '#6b7280' }
+  faq_update: { icon: '❓', label: 'FAQ Updated', color: '#6b7280' },
+  contact_update: { icon: '📇', label: 'Contact Page Updated', color: '#6b7280' }
 };
 
 function kindMeta(kind: string) {
