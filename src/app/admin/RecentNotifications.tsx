@@ -47,6 +47,13 @@ function kindColor(kind: string) {
 export default function RecentNotifications({ limit = 3 }: { limit?: number }) {
   const [items, setItems] = useState<Noti[]>([]);
   const [loading, setLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
+
+  const load = async () => {
+    const r = await fetch(`/api/admin/notifications?limit=${limit}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (j?.ok) setItems(j.data as Noti[]);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -64,11 +71,67 @@ export default function RecentNotifications({ limit = 3 }: { limit?: number }) {
     };
   }, [limit]);
 
+  /** Drop one row. Reloads afterwards so the next notification moves up into
+      the gap rather than leaving the panel a row short. */
+  async function clearOne(id: string) {
+    setItems((prev) => prev.filter((n) => n.id !== id));
+    await fetch(`/api/admin/notifications/${id}`, { method: 'DELETE' }).catch(() => {});
+    void load();
+  }
+
+  async function clearAll() {
+    if (!window.confirm('Clear every notification? This cannot be undone.')) return;
+    setClearing(true);
+    try {
+      const res = await fetch('/api/admin/notifications/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ all: true })
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setItems([]);
+    } catch {
+      window.alert('Could not clear those just now. Please try again.');
+      void load();
+    } finally {
+      setClearing(false);
+    }
+  }
+
   const list = useMemo(() => items.slice(0, limit), [items, limit]);
 
   return (
     <section style={{ marginTop: '1.5rem' }}>
-      <h2 style={{ margin: '0 0 .75rem', fontSize: 22, fontWeight: 700 }}>Recent notifications</h2>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          margin: '0 0 .75rem'
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Recent notifications</h2>
+        {list.length > 0 && (
+          <button
+            type="button"
+            onClick={() => void clearAll()}
+            disabled={clearing}
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#b91c1c',
+              borderRadius: 8,
+              padding: '6px 12px',
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: clearing ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {clearing ? 'Clearing…' : 'Clear all'}
+          </button>
+        )}
+      </div>
 
       {loading && (
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
@@ -210,15 +273,37 @@ export default function RecentNotifications({ limit = 3 }: { limit?: number }) {
             );
 
             return (
-              <li key={n.id}>
-                {n.link ? (
-                  // Make the whole row the only anchor (no nested <a> inside)
-                  <Link href={n.link} style={{ textDecoration: 'none', color: 'inherit' }}>
-                    {RowInner}
-                  </Link>
-                ) : (
-                  RowInner
-                )}
+              // The clear button is a sibling of the row's anchor, not inside
+              // it: nesting a button in an <a> makes the whole row navigate
+              // when you meant to dismiss it.
+              <li key={n.id} style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  {n.link ? (
+                    <Link href={n.link} style={{ textDecoration: 'none', color: 'inherit' }}>
+                      {RowInner}
+                    </Link>
+                  ) : (
+                    RowInner
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void clearOne(n.id)}
+                  aria-label={`Clear notification: ${n.title}`}
+                  title="Clear this notification"
+                  style={{
+                    alignSelf: 'center',
+                    background: 'none',
+                    border: 'none',
+                    color: '#9ca3af',
+                    cursor: 'pointer',
+                    fontSize: 18,
+                    lineHeight: 1,
+                    padding: '4px 8px'
+                  }}
+                >
+                  ×
+                </button>
               </li>
             );
           })}
@@ -226,14 +311,12 @@ export default function RecentNotifications({ limit = 3 }: { limit?: number }) {
       )}
 
       <div style={{ marginTop: '.5rem' }}>
-        {/* This is not a real navigation link; prevent default or point to a dedicated page later */}
-        <a
-          href="#notifications"
-          onClick={(e) => e.preventDefault()}
-          style={{ fontSize: '.9rem', color: '#e74c3c' }}
-        >
-          View all in bell menu ↑
-        </a>
+        {/* Was an href="#notifications" with preventDefault() — it looked like
+            a link, underlined like a link, and did nothing when clicked.
+            /admin/notifications is a real page, so point at it. */}
+        <Link href="/admin/notifications" style={{ fontSize: '.9rem', color: '#e74c3c' }}>
+          View all notifications →
+        </Link>
       </div>
     </section>
   );

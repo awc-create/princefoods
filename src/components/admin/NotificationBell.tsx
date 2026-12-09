@@ -103,6 +103,26 @@ export default function NotificationBell() {
     }
   };
 
+  /** Empties the list for everyone, so it asks first. Same endpoint the
+      dashboard panel and the notifications page use. */
+  const clearAll = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm('Clear every notification? This cannot be undone.')) return;
+    try {
+      const res = await fetch('/api/admin/notifications/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ all: true })
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setItems([]);
+      setUnread(0);
+    } catch {
+      window.alert('Could not clear those just now. Please try again.');
+    }
+  };
+
   const onOpenAll = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -150,9 +170,19 @@ export default function NotificationBell() {
               </div>
 
               {items.length > 0 && (
-                <button type="button" onClick={markAllRead} className={styles.bellLinkBtn}>
-                  Mark all read
-                </button>
+                <>
+                  <button type="button" onClick={markAllRead} className={styles.bellLinkBtn}>
+                    Mark all read
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className={styles.bellLinkBtn}
+                    style={{ color: '#b91c1c' }}
+                  >
+                    Clear all
+                  </button>
+                </>
               )}
               <button type="button" onClick={onOpenAll} className={styles.bellLinkBtn}>
                 View all
