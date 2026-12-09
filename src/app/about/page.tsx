@@ -1,5 +1,7 @@
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'About Us' };
+
 import { aboutRowToDto, ABOUT_DEFAULTS } from '@/lib/about-defaults';
 import { prisma } from '@/lib/prisma';
 import type { AboutSettingsDTO } from '@/types/aboutSettings';

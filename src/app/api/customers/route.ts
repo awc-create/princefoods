@@ -116,7 +116,7 @@ export async function GET(req: NextRequest) {
     const lastActivity = latest
       ? new Date(
           Math.max(latest.lastCustomerAt?.getTime() ?? 0, latest.lastStaffAt?.getTime() ?? 0)
-        ).toLocaleString()
+        ).toLocaleString('en-GB')
       : null;
 
     return {

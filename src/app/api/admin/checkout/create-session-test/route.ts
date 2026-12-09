@@ -9,7 +9,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAdmin({ write: true });
+  // HEAD only. This route creates a Stripe session against the TEST key, and
+  // the resulting webhook marks the order paid without money moving — so in
+  // the wrong hands it is a way to make an order look settled. Ordinary STAFF
+  // have no reason to issue test payments.
+  const guard = await requireAdmin({ write: true, head: true });
   if (!guard.ok) return guard.response;
 
   try {

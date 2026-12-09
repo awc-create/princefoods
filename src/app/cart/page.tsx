@@ -2,7 +2,9 @@
 import CartClient from './CartClient';
 
 export const metadata = {
-  title: 'Basket | Prince Foods'
+  // The root layout's template is '%s | Prince Foods', so the suffix is added
+  // for us — spelling it out here produced 'Basket | Prince Foods | Prince Foods'.
+  title: 'Basket'
 };
 
 export default function CartPage() {

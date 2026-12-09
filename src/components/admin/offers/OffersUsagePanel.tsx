@@ -52,7 +52,7 @@ interface Redemption {
 function fmtDateTime(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString();
+  return d.toLocaleString('en-GB');
 }
 
 function penceToGBP(p: number) {

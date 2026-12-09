@@ -97,7 +97,9 @@ function btnStyle(kind: 'neutral' | 'primary' | 'danger', disabled?: boolean): R
       ...common,
       border: '1px solid rgba(239,68,68,0.35)',
       background: '#fef2f2',
-      color: '#fee2e2'
+      // Was #fee2e2 — near-white text on a near-white background, so the
+      // "Cancel label" button read as an empty box.
+      color: '#b91c1c'
     };
   }
 
@@ -502,7 +504,7 @@ export default function ShipmentsClient() {
                 </div>
 
                 <div style={{ fontSize: 12, color: '#64748b' }}>
-                  {s.createdAt ? new Date(s.createdAt).toLocaleString() : '-'}
+                  {s.createdAt ? new Date(s.createdAt).toLocaleString('en-GB') : '-'}
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>

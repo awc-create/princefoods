@@ -52,7 +52,10 @@
 
     .ribbonAbove {
       position: absolute;
-      top: -30px;
+      /* The wrapper reserves 3.5rem of padding-top for exactly this ribbon, so
+         it sits at 0 rather than pulling itself up out of that space — at
+         -30px the top of the ribbon was clipped off the top of the page. */
+      top: 0;
       left: 50%;
       transform: translateX(-50%);
       pointer-events: none;
@@ -109,7 +112,9 @@
   }
 
   .shopLink {
-    margin-left: 3rem;
+    /* No extra margin: navRow's own 2rem gap already separates this from the
+       links block, and the 3rem on top of it left Shop floating 80px clear of
+       Contact Us while the other items sat 32px apart. */
     a {
       font-weight: 300;
       font-size: 14px;

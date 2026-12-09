@@ -168,7 +168,7 @@ export default function NotificationBell() {
               <ul className={styles.bellList}>
                 {items.map((n) => {
                   const isRead = !!n.readAt;
-                  const when = new Date(n.createdAt).toLocaleString();
+                  const when = new Date(n.createdAt).toLocaleString('en-GB');
                   return (
                     <li key={n.id}>
                       <a

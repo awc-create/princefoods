@@ -96,7 +96,7 @@ export default function OrdersTab() {
                   <div className={styles.leftTop}>
                     <span className={styles.id}>#{o.displayId}</span>
                     <span className={styles.date}>
-                      {new Date(o.createdAt).toLocaleDateString()}
+                      {new Date(o.createdAt).toLocaleDateString('en-GB')}
                     </span>
                   </div>
 

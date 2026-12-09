@@ -95,7 +95,7 @@ export async function GET(_: NextRequest, ctx: unknown) {
           threads[0].lastCustomerAt?.getTime() ?? 0,
           threads[0].lastStaffAt?.getTime() ?? 0
         )
-      ).toLocaleString()
+      ).toLocaleString('en-GB')
     : null;
 
   return NextResponse.json({

@@ -374,7 +374,7 @@ export default function MediaClient() {
 
                   <div className={styles.metaLine}>
                     {formatBytes(file.size)}
-                    {file.lastModified ? ` • ${new Date(file.lastModified).toLocaleString()}` : ''}
+                    {file.lastModified ? ` • ${new Date(file.lastModified).toLocaleString('en-GB')}` : ''}
                   </div>
                 </div>
 

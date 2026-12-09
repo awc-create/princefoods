@@ -221,7 +221,7 @@ export default function ReturnsClient({ baseUrl }: { baseUrl: string }) {
                 </td>
 
                 <td style={{ padding: 10, fontSize: 12 }}>
-                  {new Date(r.detectedAt).toLocaleString()}
+                  {new Date(r.detectedAt).toLocaleString('en-GB')}
                 </td>
 
                 <td style={{ padding: 10 }}>

@@ -224,7 +224,12 @@ export default function CheckoutClient({ email }: { email: string | null }) {
   useEffect(() => setMounted(true), []);
 
   const role = (session?.user as { role?: Role } | undefined)?.role;
-  const isAdmin = mounted && (role === 'HEAD' || role === 'STAFF');
+  // HEAD only. These buttons issue a TEST Stripe payment or place an order
+  // outright — both end with an order that reads as settled without money
+  // moving, so they stay with the account that owns the store rather than
+  // every member of staff. The API routes behind them enforce the same rule;
+  // this just stops the buttons appearing where they'd only 403.
+  const isAdmin = mounted && role === 'HEAD';
   const isLoggedIn = !!session?.user;
 
   const incQty = (id: string) => {

@@ -8,6 +8,8 @@ import styles from './TabsAccount.module.scss';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'Your account' };
+
 type Tab = 'overview' | 'profile' | 'orders' | 'messages' | 'addresses' | 'security';
 
 function isTab(v: unknown): v is Tab {

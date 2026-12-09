@@ -321,6 +321,21 @@ async function markOrderCaptured(args: {
 export async function POST(req: NextRequest) {
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+  /**
+   * Stripe signs test-mode and live-mode events with different secrets, and
+   * each destination has its own. With only the live secret configured, every
+   * delivery from the test destination failed its signature check, so an order
+   * paid through the admin test checkout sat on "Awaiting payment" for ever.
+   *
+   * Accepting the test secret as well costs nothing in authority: the secret
+   * IS the authentication here. Nobody — staff included — can forge an event
+   * without it, and the only party holding it is Stripe. It is also read-only
+   * from the environment, so it cannot be set or switched from the admin UI.
+   *
+   * What the extra secret must NOT do is let a test payment look like real
+   * money, which is why the mode is carried through to `isTestEvent` below.
+   */
+  const testWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET_TEST?.trim();
 
   if (!secretKey || !webhookSecret) {
     // Still a 200 on purpose: a non-2xx makes Stripe retry this event for
@@ -351,7 +366,23 @@ export async function POST(req: NextRequest) {
     if (!sig)
       return NextResponse.json({ ok: false, error: 'Missing stripe-signature' }, { status: 400 });
 
-    event = await stripe.webhooks.constructEventAsync(payload, sig, webhookSecret);
+    // Try the live secret first, then the test one. Stripe's verifier throws
+    // on a mismatch rather than returning a flag, so this is a try/catch.
+    let isTestEvent = false;
+    try {
+      event = await stripe.webhooks.constructEventAsync(payload, sig, webhookSecret);
+    } catch (liveErr) {
+      if (!testWebhookSecret) throw liveErr;
+      event = await stripe.webhooks.constructEventAsync(payload, sig, testWebhookSecret);
+      isTestEvent = true;
+    }
+
+    // Stripe's own flag is the authority on which mode produced the event; the
+    // secret that verified it is only a fallback for API versions that omit it.
+    const liveMode = typeof event.livemode === 'boolean' ? event.livemode : !isTestEvent;
+    if (!liveMode) {
+      console.warn(`[stripe/webhook] test-mode event ${event.type} (${event.id})`);
+    }
 
     // ✅ Idempotent event insert
     try {

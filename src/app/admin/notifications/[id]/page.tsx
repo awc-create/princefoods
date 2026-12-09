@@ -150,7 +150,7 @@ export default function NotificationDetailPage() {
     [meta]
   );
 
-  const created = row ? new Date(row.createdAt).toLocaleString() : '';
+  const created = row ? new Date(row.createdAt).toLocaleString('en-GB') : '';
 
   const onRevert = async () => {
     if (!meta?.prev) return;

@@ -110,7 +110,7 @@ export default function CustomerDetailPage() {
   }, [id]);
 
   const joinedDate = useMemo(
-    () => (contact ? new Date(contact.createdAt).toLocaleDateString() : ''),
+    () => (contact ? new Date(contact.createdAt).toLocaleDateString('en-GB') : ''),
     [contact]
   );
 
@@ -170,7 +170,7 @@ export default function CustomerDetailPage() {
             <li>
               <strong>Last signed in</strong>
               <span>
-                {stats?.lastLoginAt ? new Date(stats.lastLoginAt).toLocaleString() : 'Never'}
+                {stats?.lastLoginAt ? new Date(stats.lastLoginAt).toLocaleString('en-GB') : 'Never'}
               </span>
             </li>
             <li>
@@ -192,8 +192,8 @@ export default function CustomerDetailPage() {
                     <span className={styles.badge}>{t.status}</span>
                     <span className={styles.threadDates}>
                       {t.lastUserAt
-                        ? new Date(t.lastUserAt).toLocaleString()
-                        : new Date(t.createdAt).toLocaleString()}
+                        ? new Date(t.lastUserAt).toLocaleString('en-GB')
+                        : new Date(t.createdAt).toLocaleString('en-GB')}
                     </span>
                   </div>
                   <p>{t.lastMessagePreview}</p>
@@ -269,7 +269,7 @@ export default function CustomerDetailPage() {
                       {l.success ? 'Signed in' : (l.reason ?? 'Failed')}
                     </span>
                     <span className={styles.threadDates}>
-                      {new Date(l.createdAt).toLocaleString()}
+                      {new Date(l.createdAt).toLocaleString('en-GB')}
                     </span>
                   </div>
                   <p className={styles.muted}>
@@ -315,14 +315,14 @@ function RestrictEraseCard({ contact }: { contact: Contact }) {
         <div className={styles.flags}>
           {contact.deletedAt && (
             <span className={styles.badge}>
-              Restricted since {new Date(contact.deletedAt).toLocaleDateString()}
+              Restricted since {new Date(contact.deletedAt).toLocaleDateString('en-GB')}
             </span>
           )}
           {contact.isAnonymized && (
             <span className={styles.badge}>
               Anonymized
               {contact.anonymizedAt
-                ? ` on ${new Date(contact.anonymizedAt).toLocaleDateString()}`
+                ? ` on ${new Date(contact.anonymizedAt).toLocaleDateString('en-GB')}`
                 : ''}
             </span>
           )}

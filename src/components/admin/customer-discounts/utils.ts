@@ -28,13 +28,13 @@ export function fmtDate(d: string | null) {
   if (!d) return '-';
   const dt = new Date(d);
   if (Number.isNaN(dt.getTime())) return '-';
-  return dt.toLocaleDateString();
+  return dt.toLocaleDateString('en-GB');
 }
 
 export function fmtDateTime(d: string) {
   const dt = new Date(d);
   if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleString();
+  return dt.toLocaleString('en-GB');
 }
 
 export function computeStatus(

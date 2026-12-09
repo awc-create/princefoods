@@ -173,11 +173,11 @@ export default async function TrackingPage({
               </div>
 
               <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-                {new Date(s.createdAt).toLocaleString()}
+                {new Date(s.createdAt).toLocaleString('en-GB')}
               </div>
 
               <div style={{ fontSize: 12, color: '#cbd5e1' }}>
-                {s.shippedAt ? new Date(s.shippedAt).toLocaleString() : '-'}
+                {s.shippedAt ? new Date(s.shippedAt).toLocaleString('en-GB') : '-'}
               </div>
             </div>
           ))

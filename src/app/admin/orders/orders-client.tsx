@@ -457,7 +457,13 @@ export default function OrdersClient() {
                         </span>
                       )}
                     </td>
-                    <td style={td}>{order.contactEmail}</td>
+                    {/* Capped and ellipsised. A long address pushed the table
+                        past the content area, and because the Actions column is
+                        pinned right it then sat on top of Status — "Awaiting
+                        payment" was unreadable on every row. */}
+                    <td style={{ ...td, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.contactEmail ?? ''}>
+                      {order.contactEmail}
+                    </td>
                     <td style={td}>{order.items}</td>
                     <td style={td}>{formatKg(order.totalWeightGrams)}</td>
                     <td style={td}>
@@ -470,10 +476,12 @@ export default function OrdersClient() {
                     </td>
                     <td style={td}>{formatGBP(order.grandTotal)}</td>
                     <td style={td}>
+                      {/* No year: it costs ~45px per row across the table and
+                          the list is sorted by date anyway. The full timestamp
+                          is on the order page. */}
                       {new Date(order.createdAt).toLocaleString('en-GB', {
                         day: '2-digit',
                         month: 'short',
-                        year: 'numeric',
                         hour: '2-digit',
                         minute: '2-digit',
                         hour12: false

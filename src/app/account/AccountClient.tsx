@@ -210,7 +210,7 @@ export default function AccountClient({
           <div>
             <h1 className={styles.title}>{user.name ?? user.email}</h1>
             <p className={styles.sub}>
-              Member since {new Date(user.createdAt).toLocaleDateString()}
+              Member since {new Date(user.createdAt).toLocaleDateString('en-GB')}
             </p>
           </div>
         </div>

@@ -106,7 +106,10 @@ export async function POST(req: NextRequest) {
   // ---------- 1) AuthZ: HEAD/STAFF only ----------
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   const role = (token?.role ?? 'VIEWER') as Role;
-  if (!token || (role !== 'HEAD' && role !== 'STAFF')) return bad('FORBIDDEN', 403);
+  // HEAD only. This places a complete order without any payment, so it is a
+  // way to make the books show a sale that never happened. STAFF were allowed
+  // here; they no longer are.
+  if (!token || role !== 'HEAD') return bad('FORBIDDEN', 403);
 
   // ---------- 2) Parse & validate body ----------
   let raw: unknown;

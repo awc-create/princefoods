@@ -56,7 +56,7 @@ interface ApiErr {
 
 function fmtDateTime(d: string) {
   const dt = new Date(d);
-  return Number.isNaN(dt.getTime()) ? d : dt.toLocaleString();
+  return Number.isNaN(dt.getTime()) ? d : dt.toLocaleString('en-GB');
 }
 
 function penceToGBP(p: number) {
@@ -207,7 +207,7 @@ export default function CustomerPromotions({
 
       {since && (
         <p className={styles.note}>
-          Showing since <strong>{new Date(since).toLocaleDateString()}</strong>
+          Showing since <strong>{new Date(since).toLocaleDateString('en-GB')}</strong>
         </p>
       )}
 

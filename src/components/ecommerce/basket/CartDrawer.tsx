@@ -1,6 +1,7 @@
 'use client';
 
 import { useCart } from '@/lib/cart-store';
+import { crispPush } from '@/lib/crisp';
 import { penceToGBP } from '@/lib/money';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,6 +37,17 @@ export default function CartDrawer() {
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, itemsKey]);
+
+  // The Crisp launcher is a fixed bubble in the bottom-right corner, which is
+  // exactly where the drawer puts its Checkout button — the bubble sat on top
+  // of the primary call to action and swallowed clicks near it. Crisp renders
+  // outside React in its own stacking context, so z-index on the drawer can't
+  // win; hiding the launcher for as long as the drawer is open can.
+  useEffect(() => {
+    if (!isOpen) return;
+    crispPush(['do', 'chat:hide']);
+    return () => crispPush(['do', 'chat:show']);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

@@ -168,6 +168,9 @@
   color: #fff;
   font-weight: 800;
   border: 1px solid #b21e2b;
+  /* It's an anchor, so without this the global link underline ran through the
+     middle of the button label. */
+  text-decoration: none;
 }
 
 .checkout:hover {

@@ -243,13 +243,16 @@ export default function CartClient() {
                     </div>
 
                     <div className={styles.qtyRow}>
+                      {/* Stays a minus at qty 1 rather than turning into a bin.
+                          The row already ends in a dedicated remove button, so
+                          two identical bin icons sat either side of the number
+                          and neither one read as "decrease". */}
                       <button
-                        onClick={() =>
-                          paidQty <= 1 ? remove(it.id) : updateQty(it.id, paidQty - 1)
-                        }
-                        aria-label={paidQty <= 1 ? 'Remove' : 'Decrease'}
+                        onClick={() => updateQty(it.id, paidQty - 1)}
+                        disabled={paidQty <= 1}
+                        aria-label="Decrease quantity"
                       >
-                        {paidQty <= 1 ? <Trash2 size={14} /> : <Minus />}
+                        <Minus />
                       </button>
                       <span className={styles.qty}>
                         {totalQty}
