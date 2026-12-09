@@ -14,8 +14,12 @@ interface LoginFormProps {
   /** Sentinel error string used by your Credentials authorize() for unverified users. */
   unverifiedErrorCode?: string;
   /** Custom provider ids if you renamed them. */
-  /** Pass false to hide the Google button when GOOGLE_CLIENT_ID is not configured */
+  /** Each flag mirrors whether that provider's credentials are configured on
+      the server. A button for an unconfigured provider would send the customer
+      to an error page, so they are opt-in rather than opt-out. */
   hasGoogle?: boolean;
+  hasFacebook?: boolean;
+  hasApple?: boolean;
   googleProviderId?: string;
   credentialsProviderId?: string;
 }
@@ -25,7 +29,9 @@ export default function LoginForm({
   unverifiedErrorCode = 'EmailNotVerified',
   googleProviderId = 'google',
   credentialsProviderId = 'credentials',
-  hasGoogle = true
+  hasGoogle = true,
+  hasFacebook = false,
+  hasApple = false
 }: LoginFormProps) {
   const router = useRouter();
   const sp = useSearchParams();
@@ -234,18 +240,44 @@ export default function LoginForm({
         </button>
       </form>
 
-      <div className={styles.divider} role="separator">
-        <span>or</span>
-      </div>
+      {(hasGoogle || hasFacebook || hasApple) && (
+        <>
+          <div className={styles.divider} role="separator">
+            <span>or</span>
+          </div>
 
-      {hasGoogle && (
-        <button
-          type="button"
-          onClick={() => signIn(googleProviderId, { callbackUrl })}
-          className={styles.googleBtn}
-        >
-          Continue with Google
-        </button>
+          <div className={styles.socialRow}>
+            {hasGoogle && (
+              <button
+                type="button"
+                onClick={() => signIn(googleProviderId, { callbackUrl })}
+                className={styles.googleBtn}
+              >
+                Continue with Google
+              </button>
+            )}
+
+            {hasFacebook && (
+              <button
+                type="button"
+                onClick={() => signIn('facebook', { callbackUrl })}
+                className={`${styles.googleBtn} ${styles.facebookBtn}`}
+              >
+                Continue with Facebook
+              </button>
+            )}
+
+            {hasApple && (
+              <button
+                type="button"
+                onClick={() => signIn('apple', { callbackUrl })}
+                className={`${styles.googleBtn} ${styles.appleBtn}`}
+              >
+                Continue with Apple
+              </button>
+            )}
+          </div>
+        </>
       )}
 
       <p className={styles.switchAuth}>

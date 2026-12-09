@@ -171,6 +171,37 @@
   }
 }
 
+/* Stacked rather than side by side: three buttons in a row leaves each too
+   narrow for "Continue with Facebook" at mobile widths. */
+.socialRow {
+  display: grid;
+  gap: 10px;
+}
+
+/* Facebook and Apple both publish brand guidelines that expect their own
+   colours rather than a generic white button. */
+.facebookBtn {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #fff;
+
+  &:hover {
+    border-color: #166fe5;
+    background: #166fe5;
+  }
+}
+
+.appleBtn {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+
+  &:hover {
+    border-color: #1a1a1a;
+    background: #1a1a1a;
+  }
+}
+
 .switchAuth {
   text-align: center;
   margin-top: 10px;

@@ -6,7 +6,9 @@ import bcrypt from 'bcryptjs';
 import type { DefaultSession, NextAuthOptions, User as NextAuthUser } from 'next-auth';
 import type { AdapterUser } from 'next-auth/adapters';
 import type { JWT } from 'next-auth/jwt';
+import Apple from 'next-auth/providers/apple';
 import Credentials from 'next-auth/providers/credentials';
+import Facebook from 'next-auth/providers/facebook';
 import Google from 'next-auth/providers/google';
 import { z } from 'zod';
 
@@ -157,11 +159,50 @@ export const authOptions: NextAuthOptions = {
   },
 
   providers: [
+    /**
+     * Social sign-in. Each provider only appears once its credentials are in
+     * the environment, so a half-configured one can never show a button that
+     * dead-ends on the provider's error page.
+     *
+     * `allowDangerousEmailAccountLinking` is on for all three deliberately:
+     * someone who signed up with a password and later taps "Continue with
+     * Google" on the same address should land in their existing account, not
+     * a duplicate with none of their orders. All three providers verify the
+     * email address themselves before asserting it, which is what makes the
+     * linking safe here.
+     */
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
           Google({
             clientId: process.env.GOOGLE_CLIENT_ID!,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            allowDangerousEmailAccountLinking: true
+          })
+        ]
+      : []),
+
+    ...(process.env.FACEBOOK_CLIENT_ID && process.env.FACEBOOK_CLIENT_SECRET
+      ? [
+          Facebook({
+            clientId: process.env.FACEBOOK_CLIENT_ID!,
+            clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+            allowDangerousEmailAccountLinking: true
+          })
+        ]
+      : []),
+
+    /**
+     * Apple's "client secret" is not a static string: it is a JWT signed with
+     * the private key from the developer account, and it expires (six months
+     * at most). Generate it with the key, team id and key id, put the result
+     * in APPLE_CLIENT_SECRET, and diarise regenerating it — when it lapses,
+     * Apple sign-in stops working with an invalid_client error.
+     */
+    ...(process.env.APPLE_CLIENT_ID && process.env.APPLE_CLIENT_SECRET
+      ? [
+          Apple({
+            clientId: process.env.APPLE_CLIENT_ID!,
+            clientSecret: process.env.APPLE_CLIENT_SECRET!,
             allowDangerousEmailAccountLinking: true
           })
         ]

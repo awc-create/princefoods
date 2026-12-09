@@ -1,10 +1,17 @@
 'use client';
 
 import styles from '@/app/signup/SignupPage.module.scss';
+import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, useMemo, useState, useTransition } from 'react';
+
+/* Same flags the login page uses. Turn each on only once that provider's keys
+   are set on the server, or the button leads to the provider's error page. */
+const HAS_GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === 'true';
+const HAS_FACEBOOK = process.env.NEXT_PUBLIC_FACEBOOK_ENABLED === 'true';
+const HAS_APPLE = process.env.NEXT_PUBLIC_APPLE_ENABLED === 'true';
 
 // Fix 6: password strength validation
 function validatePassword(pw: string): string | null {
@@ -272,6 +279,42 @@ export default function SignupForm() {
       <div className={styles.divider} role="separator">
         <span>or</span>
       </div>
+
+      {/* Signing up with a provider and signing in with one are the same call:
+          NextAuth creates the account on first use. Offering them only on the
+          login page meant anyone who came here to register had to fill the
+          whole form even if they'd rather use Google. */}
+      {(HAS_GOOGLE || HAS_FACEBOOK || HAS_APPLE) && (
+        <div className={styles.socialRow}>
+          {HAS_GOOGLE && (
+            <button
+              type="button"
+              onClick={() => signIn('google', { callbackUrl: '/account' })}
+              className={styles.googleBtn}
+            >
+              Continue with Google
+            </button>
+          )}
+          {HAS_FACEBOOK && (
+            <button
+              type="button"
+              onClick={() => signIn('facebook', { callbackUrl: '/account' })}
+              className={`${styles.googleBtn} ${styles.facebookBtn}`}
+            >
+              Continue with Facebook
+            </button>
+          )}
+          {HAS_APPLE && (
+            <button
+              type="button"
+              onClick={() => signIn('apple', { callbackUrl: '/account' })}
+              className={`${styles.googleBtn} ${styles.appleBtn}`}
+            >
+              Continue with Apple
+            </button>
+          )}
+        </div>
+      )}
 
       <Link href={switchHref} replace className={styles.link}>
         Already a member? Log in

@@ -4,6 +4,22 @@ import { prisma } from '@/lib/prisma';
 export type ShippingTemp = 'DRY' | 'FROZEN';
 export type ShippingService = 'STANDARD' | 'EXPRESS';
 
+/**
+ * What a frozen basket still pays once it has qualified for free shipping.
+ *
+ * Free-over is a threshold on the goods total, and the site advertises
+ * "Free over £30 · ❄ Frozen + £3.99" — the £3.99 is for the insulated packing
+ * and the cold chain, which cost the same whatever the basket is worth. So a
+ * qualifying frozen basket drops to this floor rather than to zero. Dry
+ * baskets are unaffected and still go free.
+ *
+ * Override with SHIPPING_FROZEN_FLOOR_PENCE if the surcharge ever changes.
+ */
+const FROZEN_FREE_FLOOR_PENCE = (() => {
+  const raw = Number(process.env.SHIPPING_FROZEN_FLOOR_PENCE);
+  return Number.isFinite(raw) && raw >= 0 ? Math.trunc(raw) : 399;
+})();
+
 export interface QuoteItem {
   productId: string | null;
   quantity: number;
@@ -210,13 +226,25 @@ export async function quoteShipping(input: ShippingQuoteInput): Promise<Shipping
 
     const freeOver = rate.freeOverPence ?? null;
     if (freeOver != null && subtotalPence >= freeOver) {
+      // Frozen keeps its cold-chain floor; dry goes to zero. Never charge more
+      // than the tier would have, so a cheap frozen band can't be made dearer
+      // by qualifying for free shipping.
+      const tierForFloor = temp === 'FROZEN' ? pickTier(weightGrams, rate.tiers) : null;
+      const floor =
+        temp === 'FROZEN'
+          ? Math.min(
+              FROZEN_FREE_FLOOR_PENCE,
+              tierForFloor ? Math.max(0, safeInt(tierForFloor.pricePence, 0)) : FROZEN_FREE_FLOOR_PENCE
+            )
+          : 0;
+
       return {
         temp,
         weightGrams,
         subtotalPence,
         freeOverPence: freeOver,
         tierMatched: null,
-        shippingPence: 0
+        shippingPence: floor
       };
     }
 

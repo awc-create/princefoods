@@ -62,10 +62,21 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB');
 }
 
+const headerBtn: React.CSSProperties = {
+  background: '#f3f4f6',
+  border: '1px solid #e5e7eb',
+  borderRadius: 8,
+  padding: '7px 14px',
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer'
+};
+
 export default function NotificationsPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const fetching = useRef(false);
 
   const fetchRows = async () => {
@@ -121,6 +132,39 @@ export default function NotificationsPage() {
     );
   }
 
+  /** Remove a single notification. The row goes straight away; the poll will
+      put it back if the delete failed, which is the honest outcome. */
+  async function clearOne(id: string) {
+    setRows((prev) => prev.filter((r) => r.id !== id));
+    await fetch(`/api/admin/notifications/${id}`, { method: 'DELETE' }).catch(() => {});
+  }
+
+  /** `all` false clears only what has been read, which is the safe default:
+      it can't bury something nobody has looked at yet. */
+  async function clearMany(all: boolean) {
+    const label = all
+      ? 'Clear every notification, including unread ones? This cannot be undone.'
+      : 'Clear the notifications you have already read? This cannot be undone.';
+    if (!window.confirm(label)) return;
+
+    setClearing(true);
+    try {
+      const res = await fetch('/api/admin/notifications/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ all })
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setRows((prev) => (all ? [] : prev.filter((r) => !r.readAt)));
+    } catch {
+      // Say so rather than leaving a list that looks cleared but isn't.
+      window.alert('Could not clear those just now. Please try again.');
+      void fetchRows();
+    } finally {
+      setClearing(false);
+    }
+  }
+
   return (
     <div style={{ maxWidth: 760 }}>
       <div
@@ -139,23 +183,31 @@ export default function NotificationsPage() {
             </p>
           )}
         </div>
-        {unreadCount > 0 && (
-          <button
-            onClick={markAllRead}
-            disabled={markingAll}
-            style={{
-              background: '#f3f4f6',
-              border: '1px solid #e5e7eb',
-              borderRadius: 8,
-              padding: '7px 14px',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            {markingAll ? 'Marking…' : 'Mark all read'}
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllRead}
+              disabled={markingAll}
+              style={headerBtn}
+            >
+              {markingAll ? 'Marking…' : 'Mark all read'}
+            </button>
+          )}
+          {rows.some((r) => r.readAt) && (
+            <button onClick={() => clearMany(false)} disabled={clearing} style={headerBtn}>
+              {clearing ? 'Clearing…' : 'Clear read'}
+            </button>
+          )}
+          {rows.length > 0 && (
+            <button
+              onClick={() => clearMany(true)}
+              disabled={clearing}
+              style={{ ...headerBtn, color: '#b91c1c', borderColor: '#fecaca', background: '#fef2f2' }}
+            >
+              {clearing ? 'Clearing…' : 'Clear all'}
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -297,6 +349,20 @@ export default function NotificationsPage() {
                           Mark read
                         </button>
                       )}
+                      <button
+                        onClick={() => void clearOne(n.id)}
+                        title="Remove this notification"
+                        style={{
+                          fontSize: 12,
+                          color: '#b91c1c',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: 0
+                        }}
+                      >
+                        Clear
+                      </button>
                     </div>
                   </div>
                 </div>
